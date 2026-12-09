@@ -4,6 +4,22 @@
 
 const params = new URLSearchParams(location.search);
 const DATA_URL = params.get("data") || "sample-data.json";
+// When the backend serves this page, data comes from /api/<panel>; otherwise from the sample file.
+let API = null;
+async function detectApi() {
+  if (params.get("data")) return null;
+  try {
+    const res = await fetch("api/health", { cache: "no-store" });
+    const health = res.ok ? await res.json() : null;
+    if (health?.ok) {
+      // The SAMPLE DATA badge stays while any panel still uses the sample provider.
+      const sample = Object.values(health.sources || {}).some((s) => s === "sample");
+      document.querySelector(".sample-badge").hidden = !sample;
+      return "api";
+    }
+  } catch {}
+  return null;
+}
 const FIXED_NOW = params.get("at") ? new Date(params.get("at")) : null;
 // Settings live in config.js (window.TERMINAL_CONFIG). ?logos=<template> overrides logoSource.
 const CONFIG = { logoSource: [], ...(window.TERMINAL_CONFIG || {}) };
@@ -333,10 +349,12 @@ async function load(key, maxAgeMs) {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < maxAgeMs) return hit.value;
   try {
-    // A real build calls one endpoint per key. The sample loads one file and picks the key.
-    const res = await fetch(DATA_URL, { cache: "no-store" });
+    // With the backend: one endpoint per panel. Without it: one sample file, pick the key.
+    const res = await fetch(API ? `${API}/${key}` : DATA_URL, { cache: "no-store" });
+    if (res.status === 401) { location.href = "pair"; throw new Error("not paired"); }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const value = (await res.json())[key];
+    const body = await res.json();
+    const value = API ? body.data : body[key];
     cache.set(key, { at: Date.now(), value });
     try { localStorage.setItem(`mt:${key}`, JSON.stringify(value)); } catch {}
     return value;
@@ -401,4 +419,4 @@ document.addEventListener("visibilitychange", () => (document.hidden ? stopPolli
 
 tickClock();
 setInterval(tickClock, 1000);
-show(current);
+detectApi().then((api) => { API = api; show(current); });

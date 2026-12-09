@@ -3,3 +3,11 @@ node_modules/
 *.log
 # Logo images are trademarks: keep them local, never commit them.
 examples/logos/
+# Secrets and local environments
+.env
+*.env
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+env.yaml
