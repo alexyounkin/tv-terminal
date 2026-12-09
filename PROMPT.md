@@ -32,8 +32,9 @@ Also accept ?view=<id> in the URL.
   and the view tabs with the current one highlighted.
 - Logos: a config option `logoSource` (URL template or list, with {TICKER} tokens) for a
   local folder I fill or a logo service I pick. Letter tiles are the fallback. Never commit
-  logo image files. Logo above the ticker on big heat map tiles; small logo left of the
-  ticker in tables.
+  logo image files. Draw transparent marks straight on the tile with no chip, scaled to the
+  tile, above the ticker and change; keep the square only for logos with an opaque square
+  background (check the image corners). Small mark with no box left of the ticker in tables.
 
 ## Heat map
 - Squarified treemap. Tile area = market cap. Group tiles by GICS sector, largest first.

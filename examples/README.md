@@ -26,11 +26,17 @@ Left/Right switch views. `?view=watchlist` opens one view, `?at=<ISO time>` free
 No logo files ship with this kit (they are trademarks). Set `logoSource` in `config.js`:
 
 - A folder you fill yourself: `["./logos/{TICKER}.svg", "./logos/{TICKER}.png"]`. `examples/logos/` is git-ignored.
-- A logo service you choose, as a URL template: `"https://logo-service.example.com/{TICKER_DASH}.png"`. Read its terms first.
+- A logo service you choose, as a URL template. The default in `config.js` is Financial Modeling Prep's public logo images (transparent marks, no key; personal, non-commercial use only under FMP's terms). Set `[]` for letter tiles only.
 
-Tokens: `{TICKER}` (BRK.B), `{TICKER_DASH}` (BRK-B), `{ticker}` (brk.b). Each ticker tries the templates in order; when none loads, it gets a letter tile. On big heat map tiles the logo sits on a small chip above the ticker; in the watchlist it sits left of the ticker. A light logo gets a dark chip when the image allows CORS pixel reads.
+Tokens: `{TICKER}` (BRK.B), `{TICKER_DASH}` (BRK-B), `{ticker}` (brk.b). Each ticker tries the templates in order; when none loads, it gets a letter tile.
 
-The PNGs in `renders/` loaded logos at render time from a public logo URL (`LOGOS="<template>" node render.mjs`). No logo files were saved.
+How marks are drawn:
+
+- Transparent marks sit straight on the tile, with no background box. On heat map tiles big enough to hold it, the mark is scaled to the tile (up to 64px) with the ticker and change under it; smaller tiles show text only.
+- Some logos are app-icon squares with an opaque background baked in (a white square, for example). `isBoxed` checks whether the image's corners are opaque; those keep their square, clipped to rounded corners. This needs CORS on the image host to read pixels; without it every mark is treated as transparent.
+- In the watchlist, a small (28px) mark sits left of the ticker, with no box.
+
+The PNGs in `renders/` loaded logos at render time from the default source. No logo files were saved.
 
 Things to look at in `terminal.js`:
 
