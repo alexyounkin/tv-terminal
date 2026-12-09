@@ -1,3 +1,5 @@
 node_modules/
 .DS_Store
 *.log
+# Logo images are trademarks: keep them local, never commit them.
+examples/logos/

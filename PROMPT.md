@@ -15,7 +15,7 @@ Also accept ?view=<id> in the URL.
 1. MARKETS: S&P 500 heat map (top left), top news (bottom left), major assets with
    intraday sparklines (top right), today's economic calendar (bottom right).
 2. WATCHLIST: one full-width table of [my 25 tickers / the top 25 S&P names by market cap]:
-   letter tile, ticker, name, market cap, last, 1D %, 60-day sparkline, % vs 52-week high,
+   logo (or letter tile), ticker, name, market cap, last, 1D %, 60-day sparkline, % vs 52-week high,
    % vs 200-day average, relative volume, next earnings date, latest headline.
 3. MACRO: rates / FX / commodities with 3-month sparklines, the US Treasury curve today
    vs one month ago, sector ETF performance (1D/1W/1M/YTD), and the next 7 days of
@@ -30,7 +30,10 @@ Also accept ?view=<id> in the URL.
 - If a list has more items than fit, drop the extra rows. Never shrink text to fit.
 - The header shows the app name, the view name, the date, a clock in [America/New_York],
   and the view tabs with the current one highlighted.
-- Use letter tiles, not company logos.
+- Logos: a config option `logoSource` (URL template or list, with {TICKER} tokens) for a
+  local folder I fill or a logo service I pick. Letter tiles are the fallback. Never commit
+  logo image files. Logo above the ticker on big heat map tiles; small logo left of the
+  ticker in tables.
 
 ## Heat map
 - Squarified treemap. Tile area = market cap. Group tiles by GICS sector, largest first.

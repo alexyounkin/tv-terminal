@@ -17,7 +17,7 @@ This is not legal advice. It lists the lines this kit is built to stay inside. C
 
 ## Trademarks
 
-- Company logos are trademarks. The example uses letter tiles instead. If you add logos, use a provider that licenses them for your use and follow its attribution rules.
+- Company logos are trademarks. This repo contains no logo image files: `logoSource` in `examples/config.js` loads them at run time from a folder you fill (`examples/logos/`, git-ignored) or a logo service you pick under its terms, and letter tiles show when none is set. Do not commit logo files.
 - "Bloomberg", "Fire TV", "Silk", "Vega", "S&P 500", and other names belong to their owners. This kit only refers to them; it is not affiliated with or endorsed by any of them. Do not use their names or marks as your app's name or icon.
 - The example name "MARKET TERMINAL" is a generic placeholder. Give your build its own name.
 

@@ -5,6 +5,9 @@
 const params = new URLSearchParams(location.search);
 const DATA_URL = params.get("data") || "sample-data.json";
 const FIXED_NOW = params.get("at") ? new Date(params.get("at")) : null;
+// Settings live in config.js (window.TERMINAL_CONFIG). ?logos=<template> overrides logoSource.
+const CONFIG = { logoSource: [], ...(window.TERMINAL_CONFIG || {}) };
+if (params.get("logos") !== null) CONFIG.logoSource = params.get("logos");
 const now = () => FIXED_NOW || new Date();
 const TZ = "America/New_York";
 
@@ -43,8 +46,57 @@ function sparkline(values, w = 150, h = 40, baseline = values[0]) {
     <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2"/></svg>`;
 }
 
-// ---------- letter tiles (no company logos: trademarks) ----------
+// ---------- logos, with letter tiles as the fallback ----------
+// logoSource is a URL template or a list of them, tried in order. Tokens:
+// {TICKER} = BRK.B, {TICKER_DASH} = BRK-B, {ticker} = brk.b. Empty = letter tiles only.
+const logoUrl = new Map(); // symbol -> { url, chip } for a logo that loaded, or null
+function logoTemplates() {
+  const src = CONFIG.logoSource;
+  return (Array.isArray(src) ? src : [src]).filter(Boolean);
+}
+// Light logos (white marks) get a dark chip, everything else a white one. Needs CORS to read
+// pixels; without it the logo still shows, on a white chip.
+function chipFor(img) {
+  try {
+    const c = document.createElement("canvas");
+    c.width = c.height = 32;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0, 32, 32);
+    const px = g.getImageData(0, 0, 32, 32).data;
+    let sum = 0, n = 0;
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 128) continue;
+      sum += 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]; n++;
+    }
+    return n && sum / n > 215 ? "#1c2128" : "#fff";
+  } catch { return "#fff"; }
+}
+function tryImage(url, cors, timeoutMs = 4000) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (cors) img.crossOrigin = "anonymous";
+    const done = (ok) => { clearTimeout(t); img.onload = img.onerror = null; resolve(ok && img.naturalWidth > 0 ? img : null); };
+    const t = setTimeout(() => done(false), timeoutMs);
+    img.onload = () => done(true);
+    img.onerror = () => done(false);
+    img.src = url;
+  });
+}
+async function preloadLogos(symbols) {
+  const templates = logoTemplates();
+  if (!templates.length) return;
+  await Promise.all(symbols.filter((s) => !logoUrl.has(s)).map(async (s) => {
+    for (const t of templates) {
+      const url = t.replaceAll("{TICKER}", s).replaceAll("{TICKER_DASH}", s.replace(".", "-")).replaceAll("{ticker}", s.toLowerCase());
+      const img = (await tryImage(url, true)) || (await tryImage(url, false));
+      if (img) { logoUrl.set(s, { url, chip: img.crossOrigin ? chipFor(img) : "#fff" }); return; }
+    }
+    logoUrl.set(s, null);
+  }));
+}
 function tile(symbol) {
+  const logo = logoUrl.get(symbol);
+  if (logo) return `<span class="logo" style="background:${logo.chip}"><img src="${esc(logo.url)}" alt=""></span>`;
   let h = 0;
   for (const c of symbol) h = (h * 31 + c.charCodeAt(0)) % 360;
   return `<span class="tile" style="background:hsl(${h} 55% 62%)">${esc(symbol[0])}</span>`;
@@ -128,7 +180,17 @@ function renderHeatmap(el, rows) {
       const d = c.item;
       svg += `<rect x="${c.x + 1}" y="${c.y + 1}" width="${Math.max(0, c.w - 2)}" height="${Math.max(0, c.h - 2)}" fill="${heatColor(d.changePct)}"/>`;
       const fs = Math.max(10, Math.min(34, Math.sqrt(c.w * c.h) / 5));
-      if (c.w > fs * 2.2 && c.h > fs * 2.1) {
+      const logo = logoUrl.get(d.symbol);
+      const ls = Math.min(72, Math.min(c.w, c.h) * 0.32);
+      if (logo && ls >= 22 && c.h > ls + fs * 2.4 && c.w > fs * 2.2) {
+        // Big tile: logo chip above the ticker, the change under it.
+        const cx = c.x + c.w / 2, top = c.y + c.h / 2 - (ls + 6 + fs * 1.9) / 2;
+        const p = ls * 0.12;
+        svg += `<rect x="${cx - ls / 2}" y="${top}" width="${ls}" height="${ls}" rx="${ls * 0.18}" fill="${logo.chip}"/>`;
+        svg += `<image href="${esc(logo.url)}" x="${cx - ls / 2 + p}" y="${top + p}" width="${ls - 2 * p}" height="${ls - 2 * p}" preserveAspectRatio="xMidYMid meet"/>`;
+        svg += `<text x="${cx}" y="${top + ls + 6 + fs * 0.85}" text-anchor="middle" font-size="${fs}" font-weight="700">${esc(d.symbol)}</text>`;
+        svg += `<text x="${cx}" y="${top + ls + 6 + fs * 1.75}" text-anchor="middle" font-size="${fs * 0.7}">${signed(d.changePct)}</text>`;
+      } else if (c.w > fs * 2.2 && c.h > fs * 2.1) {
         const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
         svg += `<text x="${cx}" y="${cy - fs * 0.1}" text-anchor="middle" font-size="${fs}" font-weight="700">${esc(d.symbol)}</text>`;
         svg += `<text x="${cx}" y="${cy + fs * 0.95}" text-anchor="middle" font-size="${fs * 0.7}">${signed(d.changePct)}</text>`;
@@ -150,6 +212,7 @@ const toMin = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h *
 const VIEWS = [
   {
     id: "markets", title: "MARKETS", className: "v-markets",
+    logos: (d) => mergeShareClasses(d.heatmap).map((r) => r.symbol),
     sources: { heatmap: 60_000, majorAssets: 15_000, news: 60_000, calendarToday: 600_000 },
     shell: () => `
       <section class="panel heat"><h2>S&amp;P 500 HEAT MAP <small>SIZE = MKT CAP · COLOR = 1D %</small></h2><div class="body" id="heat"></div></section>
@@ -175,6 +238,7 @@ const VIEWS = [
   },
   {
     id: "watchlist", title: "WATCHLIST", className: "v-watchlist",
+    logos: (d) => d.watchlist.map((w) => w.symbol),
     sources: { watchlist: 30_000 },
     shell: () => `<section class="panel"><h2>WATCHLIST · TOP 25 BY MARKET CAP <small>SORTED DAILY</small></h2><div class="body" id="watch"></div></section>`,
     render(d) {
@@ -282,6 +346,7 @@ async function show(index) {
 
   const refresh = async (key, ms) => { state[key] = await load(key, ms); };
   await Promise.all(Object.entries(v.sources).map(([k, ms]) => refresh(k, ms)));
+  if (v.logos) await preloadLogos(v.logos(state));
   v.render(state);
   document.body.dataset.ready = v.id;
 
