@@ -7,7 +7,7 @@ A plain HTML/CSS/JS template (no build step, no dependencies) that renders three
 | File | What it is |
 | --- | --- |
 | `index.html`, `terminal.css`, `terminal.js` | The page: header, three views, heat map treemap, sparklines, logos, view switching, polling, cache |
-| `config.js` | Settings: `logoSource` (logo URL template or list; empty = letter tiles) |
+| `config.js` | Settings: `logoSource` (logo URL template or list; default `[]` = letter tiles) |
 | `sample-data.json` | Sample data in the shapes a real backend would return |
 | `scripts/make_sample_data.py` | Regenerates the sample data |
 | `render.mjs` | Renders the three views to `renders/*.png` at 1920×1080 |
@@ -23,10 +23,10 @@ Left/Right switch views. `?view=watchlist` opens one view, `?at=<ISO time>` free
 
 ## Logos
 
-No logo files ship with this kit (they are trademarks). Set `logoSource` in `config.js`:
+Logos are off by default: `logoSource` is `[]`, so every ticker gets a letter tile. No logo files ship with this kit (they are trademarks). To turn logos on, set `logoSource` in `config.js`:
 
 - A folder you fill yourself: `["./logos/{TICKER}.svg", "./logos/{TICKER}.png"]`. `examples/logos/` is git-ignored.
-- A logo service you choose, as a URL template. The default in `config.js` is Financial Modeling Prep's public logo images (transparent marks, no key; personal, non-commercial use only under FMP's terms). Set `[]` for letter tiles only.
+- A logo service you choose, as a URL template. `config.js` has Financial Modeling Prep's public logo images as a commented example (transparent marks, no key; personal, non-commercial use only under FMP's terms).
 
 Tokens: `{TICKER}` (BRK.B), `{TICKER_DASH}` (BRK-B), `{ticker}` (brk.b). Each ticker tries the templates in order; when none loads, it gets a letter tile.
 
@@ -36,7 +36,7 @@ How marks are drawn:
 - Some logos are app-icon squares with an opaque background baked in (a white square, for example). `isBoxed` checks whether the image's corners are opaque; those keep their square, clipped to rounded corners. This needs CORS on the image host to read pixels; without it every mark is treated as transparent.
 - In the watchlist, a small (28px) mark sits left of the ticker, with no box.
 
-The PNGs in `renders/` loaded logos at render time from the default source. No logo files were saved.
+The PNGs in `renders/` loaded logos at render time from Financial Modeling Prep (the earlier default). No logo files were saved.
 
 Things to look at in `terminal.js`:
 

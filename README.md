@@ -34,6 +34,8 @@ python3 -m http.server 8765
 # open http://localhost:8765/  and press Left/Right to switch views
 ```
 
+Logos are off by default: tickers show letter tiles. To turn them on, set `logoSource` in `examples/config.js` (see [examples/README.md](examples/README.md#logos) and [LEGAL.md](LEGAL.md)).
+
 URL options: `?view=markets|watchlist|macro`, `?at=2026-12-09T10:45:00-05:00` to freeze the clock, `?data=my-data.json` to point at your own file with the same shape.
 
 Render the three PNGs again:
