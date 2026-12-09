@@ -36,7 +36,7 @@ How marks are drawn:
 - Some logos are app-icon squares with an opaque background baked in (a white square, for example). `isBoxed` checks whether the image's corners are opaque; those keep their square, clipped to rounded corners. This needs CORS on the image host to read pixels; without it every mark is treated as transparent.
 - In the watchlist, a small (28px) mark sits left of the ticker, with no box.
 
-The PNGs in `renders/` loaded logos at render time from Financial Modeling Prep (the earlier default). No logo files were saved.
+The PNGs in `renders/` are rendered with logos off (letter tiles). No logo files ship with the kit.
 
 Things to look at in `terminal.js`:
 
