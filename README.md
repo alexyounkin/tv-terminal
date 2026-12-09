@@ -1,0 +1,63 @@
+# TV Terminal Starter Kit
+
+A starter kit for building your own Bloomberg-style market screen for a TV, with a Fire TV stick as the target. It holds a prompt you give to a coding agent, a frame spec for a 1920×1080 screen, a working HTML example with three views on sample data, a list of free and paid data sources with their terms, and the Fire TV notes you need to keep a page on screen all day.
+
+It is not a product and it ships no market data. Every number in `examples/` is made up.
+
+![Markets view, rendered from sample data](examples/renders/markets.png)
+
+| Watchlist | Macro |
+| --- | --- |
+| ![Watchlist view](examples/renders/watchlist.png) | ![Macro view](examples/renders/macro.png) |
+
+## What is in here
+
+| File | What it is for |
+| --- | --- |
+| [PROMPT.md](PROMPT.md) | The starter prompt. Paste it into a coding agent to build your own terminal. |
+| [FRAME-SPEC.md](FRAME-SPEC.md) | The 1920×1080 grid and the rules for each panel. |
+| [examples/](examples/) | Plain HTML/JS template: three views rendered from `sample-data.json`, plus PNG renders. |
+| [DATA-SOURCES.md](DATA-SOURCES.md) | Free and paid data sources, with what their terms allow. |
+| [FIRE-TV.md](FIRE-TV.md) | Silk browser setup, a native Vega OS wrapper, older Fire OS, and a TV pairing pattern. |
+| [vega-wrapper/](vega-wrapper/) | Minimal Vega OS WebView app template (placeholder URL). |
+| [LEGAL.md](LEGAL.md) | Data redistribution, feed terms, trademarks. Read it before you publish anything. |
+
+## Quick start
+
+Look at the example (no install, no build):
+
+```bash
+cd examples
+python3 -m http.server 8765
+# open http://localhost:8765/  and press Left/Right to switch views
+```
+
+URL options: `?view=markets|watchlist|macro`, `?at=2026-12-09T10:45:00-05:00` to freeze the clock, `?data=my-data.json` to point at your own file with the same shape.
+
+Render the three PNGs again:
+
+```bash
+cd examples
+npm i puppeteer-core
+python3 -m http.server 8765 &
+CHROME=/path/to/chrome node render.mjs
+```
+
+Build your own:
+
+1. Read [FRAME-SPEC.md](FRAME-SPEC.md) and change what you want on screen.
+2. Pick sources from [DATA-SOURCES.md](DATA-SOURCES.md) and check their terms for your use.
+3. Give [PROMPT.md](PROMPT.md) to a coding agent, with the frame spec and the example folder.
+4. Put it on the TV with [FIRE-TV.md](FIRE-TV.md): Silk first, the Vega wrapper when you want it to stay on.
+
+## Prerequisites
+
+- A Fire TV device and a TV that shows 1920×1080. A 4K TV also works; the page scales.
+- A place to host one HTTPS page and a small backend that fetches and caches data (any host works).
+- Python 3 to run the sample generator and a local server; Node 20+ for the render script and the Vega app.
+- For the native app: an Amazon Developer account and the Vega SDK (see [FIRE-TV.md](FIRE-TV.md)).
+- API keys for whatever data sources you choose. Keep them on the server, never in the page.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The license covers the code and docs in this repo, not any data you fetch with it.

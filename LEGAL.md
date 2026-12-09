@@ -1,0 +1,26 @@
+# Legal notes
+
+This is not legal advice. It lists the lines this kit is built to stay inside. Check each provider's current terms yourself before you build on it, and again before you make anything public.
+
+## No data redistribution
+
+- This repo ships no market data. `examples/sample-data.json` is generated from a random seed by `examples/scripts/make_sample_data.py`. Its prices, changes, headlines, and calendar values are fiction. Market caps are rough round figures so the heat map looks plausible.
+- Most market data licenses allow personal display and forbid redistribution. A screen in your own home is display. A public website, a shared link, a hosted API, or a repo with a data dump is redistribution.
+- Do not commit fetched data, caches, or database exports. Keep them out of git (`.gitignore`) and out of screenshots you publish.
+- Exchange real-time data (prices during market hours) often carries exchange fees and "non-professional" declarations, even when the API is cheap. Delayed (15 min) or end-of-day data is the simple path for a home screen.
+
+## Respect feed terms
+
+- News: show the headline, the source name, the time, and a link to the original. Do not copy article bodies, do not cache full text, and do not strip the source name. If a feed's terms say "personal, non-commercial use", keep it that way.
+- Keep to each API's rate limits and identify yourself when a source asks (SEC EDGAR asks for a User-Agent with contact details).
+- Unofficial scrapers and libraries (for example `yfinance`) are not licensed by the site they read from. Use them for personal experiments only, and read the site's terms.
+
+## Trademarks
+
+- Company logos are trademarks. The example uses letter tiles instead. If you add logos, use a provider that licenses them for your use and follow its attribution rules.
+- "Bloomberg", "Fire TV", "Silk", "Vega", "S&P 500", and other names belong to their owners. This kit only refers to them; it is not affiliated with or endorsed by any of them. Do not use their names or marks as your app's name or icon.
+- The example name "MARKET TERMINAL" is a generic placeholder. Give your build its own name.
+
+## Not investment advice
+
+The screen shows numbers. It does not tell anyone what to buy or sell. If you share it, say so.

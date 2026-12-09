@@ -1,0 +1,43 @@
+# Minimal Vega OS manifest for a fullscreen WebView app.
+# Change the id, title, and component id to your own reverse-DNS name.
+schema-version = 1
+
+[package]
+title = "Market Terminal"
+icon = "@image/app_icon.png"
+version = "0.1.0"
+# Raise this on every install to a device you have paired. See FIRE-TV.md.
+build-number = 1
+id = "com.example.marketterminal"
+
+[os.version]
+min = "2.0"
+target = "2.0"
+
+[components]
+[[components.interactive]]
+id = "com.example.marketterminal.main"
+runtime-module = "/com.amazon.kepler.runtime.react_native_kepler_4@IReactNativeKepler_0"
+launch-type = "singleton"
+categories = ["com.amazon.category.main"]
+
+[wants]
+# Renders web content.
+[[wants.service]]
+id = "com.amazon.webview.renderer_service"
+
+# Audio services used by the silent keep-awake loop.
+[[wants.service]]
+id = "com.amazon.media.server"
+[[wants.service]]
+id = "com.amazon.media.playersession.service"
+[[wants.service]]
+id = "com.amazon.audio.stream"
+[[wants.service]]
+id = "com.amazon.audio.control"
+[[wants.service]]
+id = "com.amazon.gipc.uuid.*"
+
+[offers]
+[[offers.service]]
+id = "com.amazon.gipc.uuid.*"
