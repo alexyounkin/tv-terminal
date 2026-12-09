@@ -25,8 +25,10 @@ COOKIE_MAX_AGE = 365 * 24 * 3600
 CODE_TTL = 600
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I
 CODE_LENGTH = 6
-MAX_FAILURES = 5
+MAX_FAILURES = 5          # per client address
+MAX_FAILURES_TOTAL = 20   # across all addresses (client addresses can be spoofed behind a proxy)
 FAILURE_WINDOW = 600
+ANY = "*"
 
 
 def _b64(data: bytes) -> str:
@@ -88,14 +90,18 @@ class PairingStore:
         self.codes[code] = Pending(poll_secret, self.clock())
         return code, poll_secret
 
-    def locked_out(self, client: str) -> bool:
+    def _recent(self, key: str) -> int:
         now = self.clock()
-        recent = [t for t in self.failures.get(client, []) if now - t < FAILURE_WINDOW]
-        self.failures[client] = recent
-        return len(recent) >= MAX_FAILURES
+        recent = [t for t in self.failures.get(key, []) if now - t < FAILURE_WINDOW]
+        self.failures[key] = recent
+        return len(recent)
+
+    def locked_out(self, client: str) -> bool:
+        return self._recent(client) >= MAX_FAILURES or self._recent(ANY) >= MAX_FAILURES_TOTAL
 
     def fail(self, client: str) -> None:
-        self.failures.setdefault(client, []).append(self.clock())
+        for key in (client, ANY):
+            self.failures.setdefault(key, []).append(self.clock())
 
     def approve(self, code: str, device: str) -> bool:
         self._expire()

@@ -109,3 +109,10 @@ def test_auth_settings_are_validated():
         Settings(auth_mode="token", secret_key=SECRET, tv_token="short").validate()
     with pytest.raises(ValueError):
         Settings(auth_mode="pair", secret_key="", admin_password="x").validate()
+
+
+def test_global_failure_cap_stops_address_rotation():
+    store = auth.PairingStore(clock=lambda: 0.0)
+    for i in range(auth.MAX_FAILURES_TOTAL):
+        store.fail(f"10.0.0.{i}")
+    assert store.locked_out("10.9.9.9")
