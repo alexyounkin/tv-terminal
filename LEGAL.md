@@ -18,6 +18,7 @@ This is not legal advice. It lists the lines this kit is built to stay inside. C
 ## Trademarks
 
 - Company logos are trademarks. This repo contains no logo image files: `logoSource` in `examples/config.js` loads them at run time from a folder you fill (`examples/logos/`, git-ignored) or a logo service you pick under its terms, and letter tiles show when none is set. Do not commit logo files.
+- The default `logoSource` points at Financial Modeling Prep's public logo images. That is a user choice, not a license: FMP's terms of service allow personal, non-business, non-commercial use and forbid showing its data to others. For anything shared or public, switch to a source whose terms cover it, or set `logoSource: []`.
 - "Bloomberg", "Fire TV", "Silk", "Vega", "S&P 500", and other names belong to their owners. This kit only refers to them; it is not affiliated with or endorsed by any of them. Do not use their names or marks as your app's name or icon.
 - The example name "MARKET TERMINAL" is a generic placeholder. Give your build its own name.
 

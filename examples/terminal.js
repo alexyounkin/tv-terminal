@@ -49,27 +49,26 @@ function sparkline(values, w = 150, h = 40, baseline = values[0]) {
 // ---------- logos, with letter tiles as the fallback ----------
 // logoSource is a URL template or a list of them, tried in order. Tokens:
 // {TICKER} = BRK.B, {TICKER_DASH} = BRK-B, {ticker} = brk.b. Empty = letter tiles only.
-const logoUrl = new Map(); // symbol -> { url, chip } for a logo that loaded, or null
+const logos = new Map(); // symbol -> { url, w, h, boxed } for a logo that loaded, or null
 function logoTemplates() {
   const src = CONFIG.logoSource;
   return (Array.isArray(src) ? src : [src]).filter(Boolean);
 }
-// Light logos (white marks) get a dark chip, everything else a white one. Needs CORS to read
-// pixels; without it the logo still shows, on a white chip.
-function chipFor(img) {
+// Most marks are transparent PNGs and sit straight on the tile. Some are app-icon squares
+// (an opaque background baked in, like a white square). Those keep their square, with
+// rounded corners, so the baked-in background looks intended. Test: are the corners opaque?
+// Reading pixels needs CORS; without it the mark is treated as transparent.
+function isBoxed(img) {
   try {
+    const n = 20;
     const c = document.createElement("canvas");
-    c.width = c.height = 32;
+    c.width = c.height = n;
     const g = c.getContext("2d");
-    g.drawImage(img, 0, 0, 32, 32);
-    const px = g.getImageData(0, 0, 32, 32).data;
-    let sum = 0, n = 0;
-    for (let i = 0; i < px.length; i += 4) {
-      if (px[i + 3] < 128) continue;
-      sum += 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]; n++;
-    }
-    return n && sum / n > 215 ? "#1c2128" : "#fff";
-  } catch { return "#fff"; }
+    g.drawImage(img, 0, 0, n, n);
+    const px = g.getImageData(0, 0, n, n).data;
+    const corners = [[1, 1], [n - 2, 1], [1, n - 2], [n - 2, n - 2]];
+    return corners.filter(([x, y]) => px[(y * n + x) * 4 + 3] > 200).length >= 3;
+  } catch { return false; }
 }
 function tryImage(url, cors, timeoutMs = 4000) {
   return new Promise((resolve) => {
@@ -85,18 +84,26 @@ function tryImage(url, cors, timeoutMs = 4000) {
 async function preloadLogos(symbols) {
   const templates = logoTemplates();
   if (!templates.length) return;
-  await Promise.all(symbols.filter((s) => !logoUrl.has(s)).map(async (s) => {
+  await Promise.all(symbols.filter((s) => !logos.has(s)).map(async (s) => {
     for (const t of templates) {
       const url = t.replaceAll("{TICKER}", s).replaceAll("{TICKER_DASH}", s.replace(".", "-")).replaceAll("{ticker}", s.toLowerCase());
       const img = (await tryImage(url, true)) || (await tryImage(url, false));
-      if (img) { logoUrl.set(s, { url, chip: img.crossOrigin ? chipFor(img) : "#fff" }); return; }
+      if (img) {
+        logos.set(s, { url, w: img.naturalWidth, h: img.naturalHeight, boxed: img.crossOrigin ? isBoxed(img) : false });
+        return;
+      }
     }
-    logoUrl.set(s, null);
+    logos.set(s, null);
   }));
 }
+// Fit a w×h image inside a size×size box, keeping its aspect ratio.
+function fitInto(size, w, h) {
+  const k = Math.min(size / w, size / h);
+  return { w: w * k, h: h * k };
+}
 function tile(symbol) {
-  const logo = logoUrl.get(symbol);
-  if (logo) return `<span class="logo" style="background:${logo.chip}"><img src="${esc(logo.url)}" alt=""></span>`;
+  const logo = logos.get(symbol);
+  if (logo) return `<span class="mark${logo.boxed ? " boxed" : ""}"><img src="${esc(logo.url)}" alt=""></span>`;
   let h = 0;
   for (const c of symbol) h = (h * 31 + c.charCodeAt(0)) % 360;
   return `<span class="tile" style="background:hsl(${h} 55% 62%)">${esc(symbol[0])}</span>`;
@@ -162,6 +169,22 @@ function heatColor(pct) {
   return `rgb(${c.join(",")})`;
 }
 
+// Layout for a tile with a logo: mark on top, ticker, then change. Null when the tile is too small.
+function planMark(w, h, chars) {
+  if (w < 50 || h < 60) return null;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const ticker = clamp(Math.min(h * 0.14, (w * 0.8) / (chars * 0.68)), 10, 30);
+  if (ticker < 12) return null;
+  const change = ticker * 0.66;
+  const gap = ticker * 0.35;
+  const text = ticker + gap * 0.5 + change;
+  const size = clamp(Math.min(w * 0.38, Math.sqrt(w * h) * 0.28, h - text - gap - 12), 0, 64);
+  if (size < 22) return null;
+  const top = (h - size - gap - text) / 2;
+  const tickerY = top + size + gap + ticker / 2;
+  return { size, top, ticker, change, tickerY, changeY: tickerY + ticker / 2 + gap * 0.5 + change / 2 };
+}
+
 function renderHeatmap(el, rows) {
   const W = el.clientWidth, H = el.clientHeight;
   const merged = mergeShareClasses(rows);
@@ -180,16 +203,22 @@ function renderHeatmap(el, rows) {
       const d = c.item;
       svg += `<rect x="${c.x + 1}" y="${c.y + 1}" width="${Math.max(0, c.w - 2)}" height="${Math.max(0, c.h - 2)}" fill="${heatColor(d.changePct)}"/>`;
       const fs = Math.max(10, Math.min(34, Math.sqrt(c.w * c.h) / 5));
-      const logo = logoUrl.get(d.symbol);
-      const ls = Math.min(72, Math.min(c.w, c.h) * 0.32);
-      if (logo && ls >= 22 && c.h > ls + fs * 2.4 && c.w > fs * 2.2) {
-        // Big tile: logo chip above the ticker, the change under it.
-        const cx = c.x + c.w / 2, top = c.y + c.h / 2 - (ls + 6 + fs * 1.9) / 2;
-        const p = ls * 0.12;
-        svg += `<rect x="${cx - ls / 2}" y="${top}" width="${ls}" height="${ls}" rx="${ls * 0.18}" fill="${logo.chip}"/>`;
-        svg += `<image href="${esc(logo.url)}" x="${cx - ls / 2 + p}" y="${top + p}" width="${ls - 2 * p}" height="${ls - 2 * p}" preserveAspectRatio="xMidYMid meet"/>`;
-        svg += `<text x="${cx}" y="${top + ls + 6 + fs * 0.85}" text-anchor="middle" font-size="${fs}" font-weight="700">${esc(d.symbol)}</text>`;
-        svg += `<text x="${cx}" y="${top + ls + 6 + fs * 1.75}" text-anchor="middle" font-size="${fs * 0.7}">${signed(d.changePct)}</text>`;
+      const logo = logos.get(d.symbol);
+      const plan = logo && planMark(c.w, c.h, d.symbol.length);
+      if (plan) {
+        // Mark on the tile itself (no chip), ticker and change under it.
+        const cx = c.x + c.w / 2, top = c.y + plan.top;
+        const m = fitInto(plan.size, logo.w, logo.h);
+        const mx = cx - m.w / 2, my = top + (plan.size - m.h) / 2;
+        if (logo.boxed) {
+          const id = `clip-${d.symbol.replace(/\W/g, "")}`;
+          svg += `<clipPath id="${id}"><rect x="${mx}" y="${my}" width="${m.w}" height="${m.h}" rx="${Math.min(m.w, m.h) * 0.22}"/></clipPath>`;
+          svg += `<image href="${esc(logo.url)}" x="${mx}" y="${my}" width="${m.w}" height="${m.h}" clip-path="url(#${id})"/>`;
+        } else {
+          svg += `<image href="${esc(logo.url)}" x="${mx}" y="${my}" width="${m.w}" height="${m.h}"/>`;
+        }
+        svg += `<text x="${cx}" y="${c.y + plan.tickerY}" text-anchor="middle" dominant-baseline="middle" font-size="${plan.ticker}" font-weight="700">${esc(d.symbol)}</text>`;
+        svg += `<text x="${cx}" y="${c.y + plan.changeY}" text-anchor="middle" dominant-baseline="middle" font-size="${plan.change}" opacity=".95">${signed(d.changePct)}</text>`;
       } else if (c.w > fs * 2.2 && c.h > fs * 2.1) {
         const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
         svg += `<text x="${cx}" y="${cy - fs * 0.1}" text-anchor="middle" font-size="${fs}" font-weight="700">${esc(d.symbol)}</text>`;
