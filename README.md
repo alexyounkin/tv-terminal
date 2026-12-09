@@ -17,6 +17,8 @@ It is not a product and it ships no market data. Every number in `examples/` is 
 | [PROMPT.md](PROMPT.md) | The starter prompt. Paste it into a coding agent to build your own terminal. |
 | [FRAME-SPEC.md](FRAME-SPEC.md) | The 1920×1080 grid and the rules for each panel. |
 | [examples/](examples/) | Plain HTML/JS template: three views rendered from `sample-data.json`, plus PNG renders. |
+| [backend/](backend/) | Small Python server: serves the page and `/api/<panel>` from FRED, RSS, a public index list, or yfinance, with caching, backoff, and optional TV auth. |
+| [DEPLOY.md](DEPLOY.md) | Run locally, then Cloud Run or Fly.io, HTTPS, env vars, and pointing the Fire TV at it. |
 | [DATA-SOURCES.md](DATA-SOURCES.md) | Free and paid data sources, with what their terms allow. |
 | [FIRE-TV.md](FIRE-TV.md) | Silk browser setup, a native Vega OS wrapper, older Fire OS, and a TV pairing pattern. |
 | [vega-wrapper/](vega-wrapper/) | Minimal Vega OS WebView app template (placeholder URL). |
@@ -43,12 +45,22 @@ python3 -m http.server 8765 &
 CHROME=/path/to/chrome node render.mjs
 ```
 
+Run it with the backend (sample data until you add sources; see [backend/README.md](backend/README.md)):
+
+```bash
+cd backend
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+uvicorn terminal_backend.main:app --port 8000     # open http://localhost:8000/
+```
+
 Build your own:
 
 1. Read [FRAME-SPEC.md](FRAME-SPEC.md) and change what you want on screen.
 2. Pick sources from [DATA-SOURCES.md](DATA-SOURCES.md) and check their terms for your use.
 3. Give [PROMPT.md](PROMPT.md) to a coding agent, with the frame spec and the example folder.
-4. Put it on the TV with [FIRE-TV.md](FIRE-TV.md): Silk first, the Vega wrapper when you want it to stay on.
+4. Or start from [backend/](backend/): set `SOURCES` and keys in `.env`, then follow [DEPLOY.md](DEPLOY.md).
+5. Put it on the TV with [FIRE-TV.md](FIRE-TV.md): Silk first, the Vega wrapper when you want it to stay on.
 
 ## Prerequisites
 

@@ -77,6 +77,8 @@ Fire OS is Android, so the usual Android route works:
 
 ## TV pairing pattern (private pages)
 
+The backend implements this as `AUTH_MODE=pair` (and a simpler `AUTH_MODE=token`); see [backend/README.md](backend/README.md). Its device cookie is signed instead of stored, so it survives restarts and scale-to-zero.
+
 A TV remote is a bad keyboard, so do not type a password on the TV. Pair it from your phone instead:
 
 ```mermaid
