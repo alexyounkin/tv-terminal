@@ -71,7 +71,3 @@ Build your own:
 - Python 3 to run the sample generator and a local server; Node 20+ for the render script and the Vega app.
 - For the native app: an Amazon Developer account and the Vega SDK (see [FIRE-TV.md](FIRE-TV.md)).
 - API keys for whatever data sources you choose. Keep them on the server, never in the page.
-
-## License
-
-MIT. See [LICENSE](LICENSE). The license covers the code and docs in this repo, not any data you fetch with it.
