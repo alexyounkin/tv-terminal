@@ -1,6 +1,6 @@
 # TV Terminal Starter Kit
 
-A starter kit for building your own Bloomberg-style market screen for a TV, with a Fire TV stick as the target. It holds a prompt you give to a coding agent, a frame spec for a 1920×1080 screen, a working HTML example with three views on sample data, a list of free and paid data sources with their terms, and the Fire TV notes you need to keep a page on screen all day.
+A starter kit for building your own Bloomberg-style market screen for a TV, with a Fire TV stick as the target. It holds a prompt you give to a coding agent, a frame spec for a 1920×1080 screen, a working HTML example with four views on sample data, a list of free and paid data sources with their terms, and the Fire TV notes you need to keep a page on screen all day.
 
 It is not a product and it ships no market data. Every number in `examples/` is made up.
 
@@ -10,13 +10,15 @@ It is not a product and it ships no market data. Every number in `examples/` is 
 | --- | --- |
 | ![Watchlist view](examples/renders/watchlist.png) | ![Macro view](examples/renders/macro.png) |
 
+![Globe view: exchanges on a globe centred where it is midday, sessions by region, and an 18-hour session timeline](examples/renders/globe.png)
+
 ## What is in here
 
 | File | What it is for |
 | --- | --- |
 | [PROMPT.md](PROMPT.md) | The starter prompt. Paste it into a coding agent to build your own terminal. |
 | [FRAME-SPEC.md](FRAME-SPEC.md) | The 1920×1080 grid and the rules for each panel. |
-| [examples/](examples/) | Plain HTML/JS template: three views rendered from `sample-data.json`, plus PNG renders. |
+| [examples/](examples/) | Plain HTML/JS template: four views (Markets, Watchlist, Macro, Globe) rendered from `sample-data.json`, plus PNG renders. |
 | [backend/](backend/) | Small Python server: serves the page and `/api/<panel>` from FRED, RSS, a public index list, or yfinance, with caching, backoff, and optional TV auth. |
 | [DEPLOY.md](DEPLOY.md) | Run locally, then Cloud Run or Fly.io, HTTPS, env vars, and pointing the Fire TV at it. |
 | [DATA-SOURCES.md](DATA-SOURCES.md) | Free and paid data sources, with what their terms allow. |
@@ -36,9 +38,9 @@ python3 -m http.server 8765
 
 Logos are off by default: tickers show letter tiles. To turn them on, set `logoSource` in `examples/config.js` (see [examples/README.md](examples/README.md#logos) and [LEGAL.md](LEGAL.md)).
 
-URL options: `?view=markets|watchlist|macro`, `?at=2026-12-09T10:45:00-05:00` to freeze the clock, `?data=my-data.json` to point at your own file with the same shape.
+URL options: `?view=markets|watchlist|macro|globe`, `?at=2026-12-09T10:45:00-05:00` to freeze the clock, `?data=my-data.json` to point at your own file with the same shape.
 
-Render the three PNGs again:
+Render the four PNGs again (`VIEWS=globe` renders one):
 
 ```bash
 cd examples
@@ -46,6 +48,8 @@ npm i puppeteer-core
 python3 -m http.server 8765 &
 CHROME=/path/to/chrome node render.mjs
 ```
+
+Tests for the page's session math (Node 20+): `node --test examples/tests/*.test.mjs`.
 
 Run it with the backend (sample data until you add sources; see [backend/README.md](backend/README.md)):
 

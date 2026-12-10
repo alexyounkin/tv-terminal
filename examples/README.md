@@ -1,17 +1,21 @@
 # Example frames
 
-A plain HTML/CSS/JS template (no build step, no dependencies) that renders three views from `sample-data.json`.
+A plain HTML/CSS/JS template (no build step, no dependencies) that renders four views from `sample-data.json`.
 
 **All data here is sample data.** `scripts/make_sample_data.py` generates it from a fixed random seed. Prices, changes, headlines, and calendar values are made up. Market caps are rough round figures so the heat map looks plausible.
 
 | File | What it is |
 | --- | --- |
-| `index.html`, `terminal.css`, `terminal.js` | The page: header, three views, heat map treemap, sparklines, logos, view switching, polling, cache |
+| `index.html`, `terminal.css`, `terminal.js` | The page: header, four views, heat map treemap, sparklines, logos, view switching, polling, cache |
+| `globe.js`, `sessions.js` | Globe view: dotted globe, labels, by-region list, session timeline; exchange session math |
+| `exchanges.json` | Exchange-hours table: id, city, coordinates, time zone, regular hours, lunch break. Holidays not handled. |
+| `land-dots.json` | Land dot grid from Natural Earth 1:110m land (public domain), made by `scripts/make_land_dots.py` |
+| `tests/` | `node --test examples/tests/*.test.mjs`; `session-cases.json` is shared with the backend tests |
 | `config.js` | Settings: `logoSource` (logo URL template or list; default `[]` = letter tiles) |
 | `sample-data.json` | Sample data in the shapes a real backend would return |
 | `scripts/make_sample_data.py` | Regenerates the sample data |
-| `render.mjs` | Renders the three views to `renders/*.png` at 1920×1080 |
-| `renders/` | `markets.png`, `watchlist.png`, `macro.png` |
+| `render.mjs` | Renders the views to `renders/*.png` at 1920×1080 (`VIEWS=globe` for one) |
+| `renders/` | `markets.png`, `watchlist.png`, `macro.png`, `globe.png` |
 
 Run:
 

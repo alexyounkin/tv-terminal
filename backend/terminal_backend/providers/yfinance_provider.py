@@ -28,6 +28,10 @@ RATES_FX = [("US5Y", "5Y Treasury", "^FVX", "bp"), ("US10Y", "10Y Treasury", "^T
 SECTORS = [("Technology", "XLK"), ("Communication", "XLC"), ("Consumer Disc.", "XLY"), ("Financials", "XLF"),
            ("Health Care", "XLV"), ("Consumer Staples", "XLP"), ("Energy", "XLE"), ("Industrials", "XLI"),
            ("Utilities", "XLU"), ("Materials", "XLB"), ("Real Estate", "XLRE")]
+# Main index per exchange id in examples/exchanges.json, as Yahoo symbols.
+GLOBE_INDEXES = {"NYSE": "^GSPC", "TSX": "^GSPTSE", "B3": "^BVSP", "LSE": "^FTSE", "EURONEXT": "^FCHI",
+                 "XETRA": "^GDAXI", "SIX": "^SSMI", "NSE": "^NSEI", "SSE": "000001.SS", "HKEX": "^HSI",
+                 "TSE": "^N225", "SGX": "^STI", "ASX": "^AXJO"}
 DAY = 24 * 3600
 
 
@@ -42,7 +46,7 @@ def _change(last: float, prev: float, unit: str) -> float:
 
 class YFinanceProvider(Provider):
     name = "yfinance"
-    panels = frozenset({"majorAssets", "ratesFx", "watchlist", "heatmap", "sectorPerformance"})
+    panels = frozenset({"majorAssets", "ratesFx", "watchlist", "heatmap", "sectorPerformance", "globe"})
 
     def __init__(self, index: IndexList | None, watchlist: list[str], heatmap_max: int = 150):
         import yfinance  # noqa: F401  fail at startup, not on the first request
@@ -167,6 +171,18 @@ class YFinanceProvider(Provider):
         if not rows:
             raise RuntimeError("yfinance returned no heat map rows")
         return rows
+
+    def _globe(self) -> dict:
+        """1D move of each exchange's main index (last close vs the one before)."""
+        data = self._closes(list(GLOBE_INDEXES.values()), "5d")
+        moves = {}
+        for ex, ticker in GLOBE_INDEXES.items():
+            if ticker in data and len(data[ticker]) > 1:
+                c = [float(v) for v in data[ticker]["Close"]]
+                moves[ex] = round((c[-1] / c[-2] - 1) * 100, 2)
+        if not moves:
+            raise RuntimeError("yfinance returned no index moves")
+        return {"moves": moves}
 
     def _sectorPerformance(self) -> list[dict]:
         data = self._closes([e for _, e in SECTORS], "1y")

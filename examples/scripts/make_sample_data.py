@@ -191,12 +191,19 @@ sector_perf = [{"sector": s, "etf": etf[s], "d1": chg(), "w1": round(random.gaus
                 "m1": round(random.gauss(0.8, 4.0), 2), "ytd": round(random.gauss(12, 10), 1)}
                for s in sectors]
 
+# Globe view: 1D index moves per exchange id (exchanges.json). Own seed, so adding this
+# did not change any earlier sample value.
+globe_rng = random.Random(1210)
+EXCHANGE_IDS = ["NYSE", "TSX", "B3", "LSE", "EURONEXT", "XETRA", "SIX", "NSE", "SSE", "HKEX", "TSE", "SGX", "ASX"]
+globe = {"moves": {e: round(globe_rng.gauss(0.0, 0.7), 2) for e in EXCHANGE_IDS}}
+
 data = {
     "_notice": "SAMPLE DATA. Every value is made up for layout testing. Not market data. Do not trade on it.",
     "asOf": "2026-12-09T10:45:00-05:00",
     "heatmap": heatmap, "majorAssets": assets, "news": news,
     "calendarToday": calendar_today, "calendarWeek": calendar_week,
     "watchlist": watchlist, "ratesFx": rates_fx, "yieldCurve": curve, "sectorPerformance": sector_perf,
+    "globe": globe,
 }
 OUT.write_text(json.dumps(data, indent=1) + "\n")
 print(f"wrote {OUT} ({OUT.stat().st_size} bytes)")

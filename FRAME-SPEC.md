@@ -99,6 +99,31 @@ Sort by market cap, re-sorted once a day so rows do not jump during the session.
 - Calendar: next 7 days, a divider between days.
 - A symbol that appears on two views must show the same last price and change on both.
 
+## View 4: GLOBE
+
+```
++-------------------------------------------------------+---------------------+
+| WORLD EXCHANGES                              1452×672 | BY REGION   444×672 |
+| dotted globe, centred on the longitude where it is    | AMERICAS / EUROPE / |
+| midday, tilted 22° north; night side dimmed;          | ASIA-PACIFIC:       |
+| exchange markers; labels in two side columns with     | status, next change,|
+| leader lines: id + country, index name + 1D + time    | index 1D            |
++-------------------------------------------------------+---------------------+
+| SESSIONS · NEXT 18 HOURS                                         1904×332   |
+| one row per exchange: id · country · index, local time, runs from 4h ago   |
+| to 14h                                                                      |
+| ahead, lunch breaks as gaps, bright = the run trading now, NOW line        |
++-----------------------------------------------------------------------------+
+```
+
+- Globe: orthographic projection drawn on a canvas. Land is a dot grid (about 3,400 dots from Natural Earth 1:110m land, public domain). Dot size and opacity fall toward the limb. Day/night uses the sun's position (subsolar longitude from UTC, declination from the day of year): night dots are dark, with a soft twilight band. A faint 30° graticule.
+- Markers: open = cyan with a ring, lunch = amber, closed = gray. Only markers on the visible side are drawn and labelled.
+- Exchange codes alone are unclear, so every place that shows a code also shows the country and the main index: globe labels ("XETRA  GERMANY" over "DAX -1.20% 16:45"), region rows (code over "Germany · DAX"), and timeline rows ("XETRA · Germany · DAX"). Country and short index names live in `exchanges.json` (`country`, `indexShort`).
+- Labels: markers far left or right of centre take that side; markers near the centre go to the column with fewer labels. Each column is sorted by marker height and spaced at least 54px apart, so clusters (London, Paris, Frankfurt, Zurich) fan out without overlap.
+- By region: two-line rows; code with "country · index" under it, then the status word (OPEN, LUNCH, CLOSED) in the marker colour with the next change under it ("CLOSES 5H 15M", "LUNCH IN 1H 00M", "RESUMES 30M", or "OPENS 9H 45M"), then the main index's 1D change.
+- Sessions: from the exchange-hours table (`examples/exchanges.json`): regular hours in local time, with lunch breaks. Holidays, half days, and auctions are **not** handled; the panel title says so.
+- Redraw once a minute from local state (the clock moves the globe, the statuses, and the NOW line). Index moves refresh with the `globe` panel every 60 seconds. A redraw takes about 80 ms on a desktop CPU slowed 6×.
+
 ## View switching
 
 - Left/Right cycle through views and wrap around. Handle `event.key` and `keyCode` 37/39.

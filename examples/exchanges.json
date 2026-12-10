@@ -1,0 +1,18 @@
+{
+  "_notice": "Regular continuous trading hours in local time, from each exchange's public website. Not handled: holidays, half days, auctions, pre/post market, and seasonal hour changes. Check the exchange before relying on it.",
+  "exchanges": [
+    {"id": "NYSE", "name": "New York Stock Exchange", "country": "US", "region": "AMERICAS", "city": "New York", "lat": 40.71, "lon": -74.01, "tz": "America/New_York", "open": "09:30", "close": "16:00", "index": "S&P 500", "indexShort": "S&P 500"},
+    {"id": "TSX", "name": "Toronto Stock Exchange", "country": "Canada", "region": "AMERICAS", "city": "Toronto", "lat": 43.65, "lon": -79.38, "tz": "America/Toronto", "open": "09:30", "close": "16:00", "index": "S&P/TSX Composite", "indexShort": "S&P/TSX"},
+    {"id": "B3", "name": "B3", "country": "Brazil", "region": "AMERICAS", "city": "São Paulo", "lat": -23.55, "lon": -46.63, "tz": "America/Sao_Paulo", "open": "10:00", "close": "17:00", "index": "Ibovespa", "indexShort": "Ibovespa"},
+    {"id": "LSE", "name": "London Stock Exchange", "country": "UK", "region": "EUROPE", "city": "London", "lat": 51.52, "lon": -0.1, "tz": "Europe/London", "open": "08:00", "close": "16:30", "index": "FTSE 100", "indexShort": "FTSE 100"},
+    {"id": "EURONEXT", "name": "Euronext Paris", "country": "France", "region": "EUROPE", "city": "Paris", "lat": 48.87, "lon": 2.34, "tz": "Europe/Paris", "open": "09:00", "close": "17:30", "index": "CAC 40", "indexShort": "CAC 40"},
+    {"id": "XETRA", "name": "Xetra", "country": "Germany", "region": "EUROPE", "city": "Frankfurt", "lat": 50.11, "lon": 8.68, "tz": "Europe/Berlin", "open": "09:00", "close": "17:30", "index": "DAX", "indexShort": "DAX"},
+    {"id": "SIX", "name": "SIX Swiss Exchange", "country": "Switzerland", "region": "EUROPE", "city": "Zurich", "lat": 47.37, "lon": 8.54, "tz": "Europe/Zurich", "open": "09:00", "close": "17:30", "index": "SMI", "indexShort": "SMI"},
+    {"id": "NSE", "name": "National Stock Exchange of India", "country": "India", "region": "ASIA-PACIFIC", "city": "Mumbai", "lat": 19.06, "lon": 72.86, "tz": "Asia/Kolkata", "open": "09:15", "close": "15:30", "index": "Nifty 50", "indexShort": "Nifty 50"},
+    {"id": "SSE", "name": "Shanghai Stock Exchange", "country": "China", "region": "ASIA-PACIFIC", "city": "Shanghai", "lat": 31.24, "lon": 121.5, "tz": "Asia/Shanghai", "open": "09:30", "close": "15:00", "lunch": ["11:30", "13:00"], "index": "SSE Composite", "indexShort": "SSE Comp"},
+    {"id": "HKEX", "name": "Hong Kong Exchanges", "country": "Hong Kong", "region": "ASIA-PACIFIC", "city": "Hong Kong", "lat": 22.28, "lon": 114.16, "tz": "Asia/Hong_Kong", "open": "09:30", "close": "16:00", "lunch": ["12:00", "13:00"], "index": "Hang Seng", "indexShort": "Hang Seng"},
+    {"id": "TSE", "name": "Tokyo Stock Exchange", "country": "Japan", "region": "ASIA-PACIFIC", "city": "Tokyo", "lat": 35.68, "lon": 139.78, "tz": "Asia/Tokyo", "open": "09:00", "close": "15:30", "lunch": ["11:30", "12:30"], "index": "Nikkei 225", "indexShort": "Nikkei 225"},
+    {"id": "SGX", "name": "Singapore Exchange", "country": "Singapore", "region": "ASIA-PACIFIC", "city": "Singapore", "lat": 1.28, "lon": 103.85, "tz": "Asia/Singapore", "open": "09:00", "close": "17:00", "lunch": ["12:00", "13:00"], "index": "Straits Times", "indexShort": "STI"},
+    {"id": "ASX", "name": "Australian Securities Exchange", "country": "Australia", "region": "ASIA-PACIFIC", "city": "Sydney", "lat": -33.87, "lon": 151.21, "tz": "Australia/Sydney", "open": "10:00", "close": "16:00", "index": "S&P/ASX 200", "indexShort": "ASX 200"}
+  ]
+}

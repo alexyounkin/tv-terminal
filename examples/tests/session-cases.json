@@ -1,0 +1,16 @@
+{
+  "_about": "Shared by examples/tests/sessions.test.mjs and backend/tests/test_sessions.py so the page and the API agree.",
+  "cases": [
+    {"id": "NYSE", "at": "2026-12-09T15:45:00Z", "status": "OPEN", "next": "close", "minutes": 315},
+    {"id": "NYSE", "at": "2026-12-09T14:00:00Z", "status": "CLOSED", "next": "open", "minutes": 30},
+    {"id": "NYSE", "at": "2026-12-12T15:00:00Z", "status": "CLOSED", "next": "open", "minutes": 2850},
+    {"id": "NYSE", "at": "2026-12-11T21:30:00Z", "status": "CLOSED", "next": "open", "minutes": 3900},
+    {"id": "HKEX", "at": "2026-12-10T04:30:00Z", "status": "LUNCH", "next": "resume", "minutes": 30},
+    {"id": "HKEX", "at": "2026-12-10T03:00:00Z", "status": "OPEN", "next": "lunch", "minutes": 60},
+    {"id": "TSE", "at": "2026-12-10T06:00:00Z", "status": "OPEN", "next": "close", "minutes": 30},
+    {"id": "LSE", "at": "2026-12-09T16:45:00Z", "status": "CLOSED", "next": "open", "minutes": 915},
+    {"id": "ASX", "at": "2026-12-09T23:30:00Z", "status": "OPEN", "next": "close", "minutes": 330},
+    {"id": "NSE", "at": "2026-12-10T04:00:00Z", "status": "OPEN", "next": "close", "minutes": 360},
+    {"id": "LSE", "at": "2026-07-01T07:30:00Z", "status": "OPEN", "next": "close", "minutes": 480}
+  ]
+}

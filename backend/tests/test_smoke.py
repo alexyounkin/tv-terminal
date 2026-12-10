@@ -16,7 +16,11 @@ def test_every_panel_serves_the_sample_shape():
     assert set(health["sources"].values()) == {"sample"}
     for panel in PANELS:
         body = c.get(f"/api/{panel}").json()
-        assert body["data"] == sample[panel], panel
+        if panel == "globe":  # sample moves plus sessions computed by the server
+            assert body["data"]["moves"] == sample[panel]["moves"]
+            assert len(body["data"]["sessions"]) == len(sample[panel]["moves"])
+        else:
+            assert body["data"] == sample[panel], panel
         assert body["stale"] is False and body["source"] == "sample"
 
 

@@ -324,6 +324,16 @@ const VIEWS = [
       }).join("")}</table>`;
     },
   },
+  {
+    id: "globe", title: "GLOBE", className: "v-globe",
+    sources: { globe: 60_000 },
+    statics: { exchanges: "exchanges.json", land: "land-dots.json" },
+    redrawEveryMs: 60_000, // sessions and the day/night line move with the clock
+    shell: () => GlobeView.shell(),
+    render(d) {
+      GlobeView.render({ exchanges: d.exchanges.exchanges, land: d.land.dots, moves: d.globe?.moves || {}, instant: now(), tz: TZ });
+    },
+  },
 ];
 
 function renderCurve(el, c) {
@@ -365,6 +375,13 @@ async function load(key, maxAgeMs) {
   }
 }
 
+// Static files (exchange hours, land dots): fetched once per page load.
+const statics = new Map();
+function loadStatic(url) {
+  if (!statics.has(url)) statics.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }));
+  return statics.get(url);
+}
+
 // Quiet hours: nights and weekends, refresh every 30 minutes instead of on each interval.
 function isQuiet(d) {
   const day = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(d);
@@ -393,6 +410,7 @@ async function show(index) {
 
   const refresh = async (key, ms) => { state[key] = await load(key, ms); };
   await Promise.all(Object.entries(v.sources).map(([k, ms]) => refresh(k, ms)));
+  if (v.statics) await Promise.all(Object.entries(v.statics).map(async ([k, url]) => { state[k] = await loadStatic(url); }));
   if (v.logos) await preloadLogos(v.logos(state));
   v.render(state);
   document.body.dataset.ready = v.id;
@@ -401,6 +419,9 @@ async function show(index) {
   for (const [key, ms] of Object.entries(v.sources)) {
     const every = isQuiet(now()) ? Math.max(ms, QUIET_EVERY_MS) : ms;
     timers.push(setInterval(async () => { await refresh(key, every); if (VIEWS[current] === v) v.render(state); }, every));
+  }
+  if (v.redrawEveryMs) {
+    timers.push(setInterval(() => { if (VIEWS[current] === v) v.render(state); }, v.redrawEveryMs));
   }
 }
 
