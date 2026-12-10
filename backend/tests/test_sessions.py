@@ -38,6 +38,7 @@ def test_globe_sessions_shape():
     rows = globe_sessions(list(EXCHANGES.values()), at("2026-12-09T15:45:00Z"))
     by = {r["id"]: r for r in rows}
     assert by["NYSE"]["status"] == "OPEN" and by["NYSE"]["localTime"] == "10:45"
+    assert (by["XETRA"]["country"], by["XETRA"]["index"]) == ("Germany", "DAX")
     assert by["TSE"]["status"] == "CLOSED"
     assert sum(r["status"] == "OPEN" for r in rows) == 7
 

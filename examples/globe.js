@@ -90,33 +90,37 @@
         g.strokeStyle = "rgba(200,210,220,0.55)"; g.lineWidth = 1.2;
         g.beginPath(); g.moveTo(m.q.x + side * 9, m.q.y);
         g.lineTo(x - side * 40, m.ly - 8); g.lineTo(x - side * 8, m.ly - 8); g.stroke();
-        g.textAlign = side < 0 ? "right" : "left";
-        g.fillStyle = "#fff"; g.font = '700 26px "DejaVu Sans Mono", monospace';
-        g.fillText(m.e.id, x, m.ly);
-        g.font = '20px "DejaVu Sans Mono", monospace';
-        const mv = moveText(moves[m.e.id]), clock = localClock(m.e.tz, instant);
-        const w = g.measureText(`${mv} ${clock}`).width;
-        const x0 = side < 0 ? x - w : x;
+        // Line 1: exchange id and country. Line 2: index name, its 1D move, local time.
+        const parts1 = [["700 26px", "#fff", m.e.id], ["18px", "#9aa3ad", `  ${m.e.country.toUpperCase()}`]];
+        const parts2 = [["18px", "#c9d1d9", `${m.e.indexShort} `], ["18px", moveColor(moves[m.e.id]), moveText(moves[m.e.id])],
+                        ["18px", "#7b8591", ` ${localClock(m.e.tz, instant)}`]];
         g.textAlign = "left";
-        g.fillStyle = moveColor(moves[m.e.id]); g.fillText(mv, x0, m.ly + 24);
-        g.fillStyle = "#7b8591"; g.fillText(` ${clock}`, x0 + g.measureText(mv).width, m.ly + 24);
+        for (const [parts, y] of [[parts1, m.ly], [parts2, m.ly + 24]]) {
+          const width = parts.reduce((w, [f, , t]) => { g.font = `${f} "DejaVu Sans Mono", monospace`; return w + g.measureText(t).width; }, 0);
+          let px = side < 0 ? x - width : x;
+          for (const [f, c, t] of parts) {
+            g.font = `${f} "DejaVu Sans Mono", monospace`; g.fillStyle = c; g.fillText(t, px, y);
+            px += g.measureText(t).width;
+          }
+        }
       }
     }
   }
 
   function regionList(exchanges, sessions, moves) {
     const label = (s) => ({ close: "CLOSES", lunch: "LUNCH IN", resume: "RESUMES", open: "OPENS" }[s.next]);
-    return REGIONS.map((region) => `<tr class="group"><td colspan="4">${region}</td></tr>` + exchanges.filter((e) => e.region === region).map((e) => {
+    return REGIONS.map((region) => `<tr class="group"><td colspan="3">${region}</td></tr>` + exchanges.filter((e) => e.region === region).map((e) => {
       const s = sessions[e.id];
-      return `<tr><td><span class="dot" style="background:${COLOR[s.status]}"></span><b>${esc(e.id)}</b></td>
-        <td class="st" style="color:${COLOR[s.status]}">${s.status}</td>
-        <td class="dim nx">${label(s)} ${S.formatDuration(s.minutes)}</td><td class="num">${move(moves[e.id])}</td></tr>`;
+      return `<tr><td><span class="dot" style="background:${COLOR[s.status]}"></span><b>${esc(e.id)}</b>
+          <div class="sub">${esc(e.country)} · ${esc(e.indexShort)}</div></td>
+        <td><span class="st" style="color:${COLOR[s.status]}">${s.status}</span><div class="sub">${label(s)} ${S.formatDuration(s.minutes)}</div></td>
+        <td class="num">${move(moves[e.id])}</td></tr>`;
     }).join("")).join("");
   }
 
   function timeline(el, exchanges, sessions, instant, tz) {
     const W = el.clientWidth, H = el.clientHeight;
-    const L = 170, R = 16, T = 30, B = 28;
+    const L = 330, R = 16, T = 30, B = 28;
     const from = new Date(instant.getTime() - 4 * 3600e3), to = new Date(instant.getTime() + 14 * 3600e3);
     const x = (t) => L + ((t - from.getTime()) / (to - from)) * (W - L - R);
     const rowH = (H - T - B) / exchanges.length;
@@ -132,7 +136,8 @@
     exchanges.forEach((e, i) => {
       const y = T + i * rowH;
       svg += `<rect x="${L}" y="${y + rowH * 0.2}" width="${W - L - R}" height="${rowH * 0.6}" fill="#0c1014"/>`;
-      svg += `<text x="8" y="${y + rowH * 0.72}" fill="#e8e8e8" font-size="15">${esc(e.id)} <tspan fill="#7b8591">${localClock(e.tz, instant)}</tspan></text>`;
+      svg += `<text x="8" y="${y + rowH * 0.72}" fill="#e8e8e8" font-size="14">${esc(e.id)}<tspan fill="#9aa3ad"> · ${esc(e.country)} · ${esc(e.indexShort)}</tspan></text>
+        <text x="${L - 12}" y="${y + rowH * 0.72}" fill="#7b8591" font-size="14" text-anchor="end">${localClock(e.tz, instant)}</text>`;
       for (const run of S.sessionRuns(e, from, to)) {
         const now = run.start <= instant.getTime() && instant.getTime() < run.end;
         svg += `<rect x="${x(run.start)}" y="${y + rowH * 0.2}" width="${Math.max(2, x(run.end) - x(run.start))}" height="${rowH * 0.6}" fill="${now ? "#35b6ff" : "#1e5878"}"/>`;

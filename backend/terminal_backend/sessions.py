@@ -66,6 +66,7 @@ def session_runs(ex: dict, start: datetime, end: datetime, step_min: int = 5) ->
 def globe_sessions(exchanges: list[dict], instant: datetime) -> list[dict]:
     """Status for every exchange plus its trading runs from 4 hours ago to 14 hours ahead."""
     start, end = instant - timedelta(hours=4), instant + timedelta(hours=14)
-    return [{"id": ex["id"], "region": ex["region"], **session_at(ex, instant),
+    return [{"id": ex["id"], "country": ex["country"], "index": ex["indexShort"], "region": ex["region"],
+             **session_at(ex, instant),
              "localTime": instant.astimezone(ZoneInfo(ex["tz"])).strftime("%H:%M"),
              "runs": session_runs(ex, start, end)} for ex in exchanges]
