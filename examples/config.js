@@ -6,16 +6,16 @@ window.TERMINAL_CONFIG = {
   //
   // Default: [] (letter tiles). Logos are off by default.
   //
-  // To use Financial Modeling Prep's public logo images (transparent PNGs, no key needed),
-  // replace the line below with this. This is a choice you make, not part of the kit: FMP's
-  // terms allow personal, non-commercial use only. See DATA-SOURCES.md and LEGAL.md. No logo
-  // files ship with the kit.
+  // A local folder you fill yourself (examples/logos/ is git-ignored). The README screenshots
+  // use this, with the SVG files listed in LOGOS.md. Nothing is fetched at run time:
+  //   logoSource: ["./logos/{TICKER}.svg"],
+  //
+  // Or Financial Modeling Prep's public logo images (transparent PNGs, no key needed). This is
+  // a choice you make, not part of the kit: FMP's terms allow personal, non-commercial use only.
+  // See DATA-SOURCES.md and LEGAL.md.
   //   logoSource: [
   //     "https://images.financialmodelingprep.com/symbol/{TICKER_DASH}.png",
   //     "https://financialmodelingprep.com/image-stock/{TICKER_DASH}.png",
   //   ],
-  //
-  // A local folder you fill yourself instead (examples/logos/ is git-ignored):
-  //   logoSource: ["./logos/{TICKER}.svg", "./logos/{TICKER}.png"],
   logoSource: [],
 };

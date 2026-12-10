@@ -86,6 +86,40 @@ function isBoxed(img) {
     return corners.filter(([x, y]) => px[(y * n + x) * 4 + 3] > 200).length >= 3;
   } catch { return false; }
 }
+// A sample of the logo's opaque, non-white pixels, used to check it against its background.
+// Reading pixels needs CORS (local files are fine); without it the color logo is always used.
+function inkSample(img) {
+  try {
+    const n = 96, c = document.createElement("canvas");
+    c.width = c.height = n;
+    const g = c.getContext("2d");
+    const k = Math.min(n / img.naturalWidth, n / img.naturalHeight);
+    g.drawImage(img, 0, 0, img.naturalWidth * k, img.naturalHeight * k);
+    const px = g.getImageData(0, 0, n, n).data, ink = [];
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 128 || (px[i] > 235 && px[i + 1] > 235 && px[i + 2] > 235)) continue;
+      ink.push([px[i], px[i + 1], px[i + 2]]);
+    }
+    return ink.length ? ink : null;
+  } catch { return null; }
+}
+function luminance(rgb) {
+  const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+// True when the color logo would vanish on this background (most of its pixels are close to
+// it in brightness and in color). That logo then uses its white version (the #mono filter).
+function needsWhite(logo, bg) {
+  if (!logo.ink) return false;
+  const lb = luminance(bg);
+  const seen = logo.ink.filter((p) => {
+    const lp = luminance(p);
+    const ratio = (Math.max(lp, lb) + 0.05) / (Math.min(lp, lb) + 0.05);
+    return ratio >= 2.2 || Math.hypot(p[0] - bg[0], p[1] - bg[1], p[2] - bg[2]) >= 140;
+  }).length;
+  return seen / logo.ink.length < 0.6;
+}
+const PANEL_BG = [7, 9, 12];
 function tryImage(url, cors, timeoutMs = 4000) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -105,21 +139,25 @@ async function preloadLogos(symbols) {
       const url = t.replaceAll("{TICKER}", s).replaceAll("{TICKER_DASH}", s.replace(".", "-")).replaceAll("{ticker}", s.toLowerCase());
       const img = (await tryImage(url, true)) || (await tryImage(url, false));
       if (img) {
-        logos.set(s, { url, w: img.naturalWidth, h: img.naturalHeight, boxed: img.crossOrigin ? isBoxed(img) : false });
+        logos.set(s, { url, w: img.naturalWidth, h: img.naturalHeight, boxed: img.crossOrigin ? isBoxed(img) : false, ink: img.crossOrigin ? inkSample(img) : null });
         return;
       }
     }
     logos.set(s, null);
   }));
 }
-// Fit a w×h image inside a size×size box, keeping its aspect ratio.
-function fitInto(size, w, h) {
-  const k = Math.min(size / w, size / h);
+// Fit a w×h image inside a boxW×boxH box, keeping its aspect ratio.
+function fitMark(boxW, boxH, w, h) {
+  const k = Math.min(boxW / w, boxH / h);
   return { w: w * k, h: h * k };
 }
 function tile(symbol) {
   const logo = logos.get(symbol);
-  if (logo) return `<span class="mark${logo.boxed ? " boxed" : ""}"><img src="${esc(logo.url)}" alt=""></span>`;
+  // Very wide wordmarks are too small to read in a row: those keep the letter tile.
+  if (logo && logo.w / logo.h <= 9) {
+    const cls = logo.boxed ? "boxed" : needsWhite(logo, PANEL_BG) ? "mono" : "color";
+    return `<span class="mark ${cls}"><img src="${esc(logo.url)}" alt=""></span>`;
+  }
   let h = 0;
   for (const c of symbol) h = (h * 31 + c.charCodeAt(0)) % 360;
   return `<span class="tile" style="background:hsl(${h} 55% 62%)">${esc(symbol[0])}</span>`;
@@ -176,13 +214,15 @@ function squarify(items, x, y, w, h, value = (d) => d.value) {
   return out;
 }
 
-function heatColor(pct) {
+function heatRGB(pct) {
   const t = Math.max(-1, Math.min(1, pct / 3));
   const base = [52, 58, 68];
   const end = t >= 0 ? [22, 150, 70] : [200, 40, 45];
   const k = Math.abs(t);
-  const c = base.map((b, i) => Math.round(b + (end[i] - b) * k));
-  return `rgb(${c.join(",")})`;
+  return base.map((b, i) => Math.round(b + (end[i] - b) * k));
+}
+function heatColor(pct) {
+  return `rgb(${heatRGB(pct).join(",")})`;
 }
 
 // Layout for a tile with a logo: mark on top, ticker, then change. Null when the tile is too small.
@@ -195,7 +235,7 @@ function planMark(w, h, chars) {
   const gap = ticker * 0.35;
   const text = ticker + gap * 0.5 + change;
   const size = clamp(Math.min(w * 0.38, Math.sqrt(w * h) * 0.28, h - text - gap - 12), 0, 64);
-  if (size < 22) return null;
+  if (size < 28) return null;
   const top = (h - size - gap - text) / 2;
   const tickerY = top + size + gap + ticker / 2;
   return { size, top, ticker, change, tickerY, changeY: tickerY + ticker / 2 + gap * 0.5 + change / 2 };
@@ -221,17 +261,19 @@ function renderHeatmap(el, rows) {
       const fs = Math.max(10, Math.min(34, Math.sqrt(c.w * c.h) / 5));
       const logo = logos.get(d.symbol);
       const plan = logo && planMark(c.w, c.h, d.symbol.length);
-      if (plan) {
-        // Mark on the tile itself (no chip), ticker and change under it.
+      // Wide wordmarks get up to 2.4× the box width; one that would still be too short to read is skipped.
+      const m = plan && fitMark(Math.min(c.w * 0.75, plan.size * 2.4), plan.size, logo.w, logo.h);
+      if (plan && m.h >= 14) {
+        // Color mark on the tile itself (no chip), ticker and change under it.
         const cx = c.x + c.w / 2, top = c.y + plan.top;
-        const m = fitInto(plan.size, logo.w, logo.h);
         const mx = cx - m.w / 2, my = top + (plan.size - m.h) / 2;
         if (logo.boxed) {
           const id = `clip-${d.symbol.replace(/\W/g, "")}`;
           svg += `<clipPath id="${id}"><rect x="${mx}" y="${my}" width="${m.w}" height="${m.h}" rx="${Math.min(m.w, m.h) * 0.22}"/></clipPath>`;
           svg += `<image href="${esc(logo.url)}" x="${mx}" y="${my}" width="${m.w}" height="${m.h}" clip-path="url(#${id})"/>`;
         } else {
-          svg += `<image href="${esc(logo.url)}" x="${mx}" y="${my}" width="${m.w}" height="${m.h}"/>`;
+          const filter = needsWhite(logo, heatRGB(d.changePct)) ? "mono" : "lift";
+          svg += `<image href="${esc(logo.url)}" x="${mx}" y="${my}" width="${m.w}" height="${m.h}" filter="url(#${filter})"/>`;
         }
         svg += `<text x="${cx}" y="${c.y + plan.tickerY}" text-anchor="middle" dominant-baseline="middle" font-size="${plan.ticker}" font-weight="700">${esc(d.symbol)}</text>`;
         svg += `<text x="${cx}" y="${c.y + plan.changeY}" text-anchor="middle" dominant-baseline="middle" font-size="${plan.change}" opacity=".95">${signed(d.changePct)}</text>`;
