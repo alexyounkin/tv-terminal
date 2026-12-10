@@ -2,6 +2,8 @@
 
 A starter kit for building your own Bloomberg-style market screen for a TV, with a Fire TV stick as the target. It holds a prompt you give to a coding agent, a frame spec for a 1920×1080 screen, a working HTML example with four views on sample data, a list of free and paid data sources with their terms, and the Fire TV notes you need to keep a page on screen all day.
 
+Not affiliated with or endorsed by Bloomberg L.P. 'Bloomberg-style' describes the layout only.
+
 It is not a product and it ships no market data. Every number in `examples/` is made up.
 
 ![Markets view, rendered from sample data](examples/renders/markets.png)
@@ -36,7 +38,7 @@ python3 -m http.server 8765
 # open http://localhost:8765/  and press Left/Right to switch views
 ```
 
-Logos are off by default: tickers show letter tiles. To turn them on, set `logoSource` in `examples/config.js` (see [examples/README.md](examples/README.md#logos) and [LEGAL.md](LEGAL.md)).
+Logos are off by default: tickers show letter tiles. The screenshots above show logos from a local `examples/logos/` folder of SVG files, which is git-ignored and not in this repo. To get the same look, fill that folder from the sources in [examples/LOGOS.md](examples/LOGOS.md) (Simple Icons, CC0, and Wikimedia Commons files marked public domain) and set `logoSource` in `examples/config.js` (see [examples/README.md](examples/README.md#logos) and [LEGAL.md](LEGAL.md)). Logos are trademarks of their owners.
 
 URL options: `?view=markets|watchlist|macro|globe`, `?at=2026-12-09T10:45:00-05:00` to freeze the clock, `?data=my-data.json` to point at your own file with the same shape.
 

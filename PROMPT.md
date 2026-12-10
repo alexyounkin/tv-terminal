@@ -37,9 +37,10 @@ Also accept ?view=<id> in the URL.
   not handled. Land from Natural Earth (public domain). Redraw once a minute.
 - Logos: a config option `logoSource` (URL template or list, with {TICKER} tokens) for a
   local folder I fill or a logo service I pick. Letter tiles are the fallback. Never commit
-  logo image files. Draw transparent marks straight on the tile with no chip, scaled to the
-  tile, above the ticker and change; keep the square only for logos with an opaque square
-  background (check the image corners). Small mark with no box left of the ticker in tables.
+  logo image files. Draw full-color marks straight on
+  the tile with no chip, scaled to the tile, above the ticker and change. When a logo would
+  vanish on its background (dark on dark, red on a red tile), use its white version there.
+  Small mark with no box left of the ticker in tables.
 
 ## Heat map
 - Squarified treemap. Tile area = market cap. Group tiles by GICS sector, largest first.

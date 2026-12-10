@@ -37,7 +37,7 @@ Heat map:
 - Squarified treemap. Area is proportional to market cap. Two levels: sectors first, then companies inside each sector.
 - Merge dual share classes before layout: GOOGL+GOOG, BRK.A+BRK.B, FOXA+FOX, NWSA+NWS. Sum the caps, use the cap-weighted change, show the primary ticker. Without this, one company shows twice and gets double the area.
 - Color: diverging scale on 1D %, gray at 0, full green at +3% and full red at -3%, clipped.
-- Logos: on tiles big enough, the company's transparent mark sits directly on the tile (no chip or box), scaled to the tile up to 64px, with the ticker and change under it. Smaller tiles show text only. App-icon logos with a baked-in opaque square keep the square with rounded corners. Logos come from `logoSource`.
+- Logos: on tiles big enough, the company's full-color mark sits directly on the tile (no chip or box), scaled to the tile up to 64px, with the ticker and change under it. When the mark would vanish on the tile color (a red logo on a red tile, a black logo on a dark tile), it shows in white. Smaller tiles, and wordmarks too wide to read, show text only. App-icon logos with a baked-in opaque square keep the square with rounded corners. Logos come from `logoSource`.
 - Labels: ticker (bold) and change, centered. Font size scales with the tile's square root area, 10–34px. Hide labels in tiles too small to hold them. Sector name in a small caps strip at the top of each sector block when the block is big enough.
 - Source of members: a public index member list (see DATA-SOURCES.md). Refresh members weekly, caps daily, changes every minute in market hours.
 
@@ -64,7 +64,7 @@ One full-width panel. 25 rows at about 36px each.
 
 | Column | Rule |
 | --- | --- |
-| Tile | Small transparent mark (28px, no box) left of the ticker; letter tile when no logo is set or it fails to load |
+| Tile | Small full-color mark (26px high, no box) left of the ticker, white when the color can't be seen on the dark row; letter tile when no logo is set, it fails to load, or it is a wordmark too wide to read |
 | Ticker, Name | Ticker bold, name dim |
 | Mkt cap | `$4.20T`, `$850B` |
 | Last | Price, 2 decimals under 1000 |

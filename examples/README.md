@@ -29,18 +29,19 @@ Left/Right switch views. `?view=watchlist` opens one view, `?at=<ISO time>` free
 
 Logos are off by default: `logoSource` is `[]`, so every ticker gets a letter tile. No logo files ship with this kit (they are trademarks). To turn logos on, set `logoSource` in `config.js`:
 
-- A folder you fill yourself: `["./logos/{TICKER}.svg", "./logos/{TICKER}.png"]`. `examples/logos/` is git-ignored.
+- A folder you fill yourself: `["./logos/{TICKER}.svg"]`. `examples/logos/` is git-ignored. [LOGOS.md](LOGOS.md) lists the 62 SVG files used for the screenshots, with the source and license of each (Simple Icons, CC0; Wikimedia Commons, public domain).
 - A logo service you choose, as a URL template. `config.js` has Financial Modeling Prep's public logo images as a commented example (transparent marks, no key; personal, non-commercial use only under FMP's terms).
 
 Tokens: `{TICKER}` (BRK.B), `{TICKER_DASH}` (BRK-B), `{ticker}` (brk.b). Each ticker tries the templates in order; when none loads, it gets a letter tile.
 
 How marks are drawn:
 
-- Transparent marks sit straight on the tile, with no background box. On heat map tiles big enough to hold it, the mark is scaled to the tile (up to 64px) with the ticker and change under it; smaller tiles show text only.
-- Some logos are app-icon squares with an opaque background baked in (a white square, for example). `isBoxed` checks whether the image's corners are opaque; those keep their square, clipped to rounded corners. This needs CORS on the image host to read pixels; without it every mark is treated as transparent.
-- In the watchlist, a small (28px) mark sits left of the ticker, with no box.
+- Full-color marks sit straight on the tile, with no background box and a soft shadow. On heat map tiles big enough to hold it, the mark is scaled to the tile (up to 64px) with the ticker and change under it; smaller tiles, and wordmarks too wide to read at that size, show text only.
+- `needsWhite` checks the mark's pixels against its background. When most of them are close to it in brightness and color (a red logo on a red tile, a black logo on a dark row), that mark shows in white (the `#mono` filter in `index.html`) on that background only. This needs CORS on the image host to read pixels; local files are fine. Without it the color mark is always used.
+- Some logos are app-icon squares with an opaque background baked in (a white square, for example). `isBoxed` checks whether the image's corners are opaque; those keep their square, clipped to rounded corners.
+- In the watchlist, a small mark (26px high) sits left of the ticker, with no box. Wordmarks wider than 9:1 keep the letter tile.
 
-The PNGs in `renders/` are rendered with logos off (letter tiles). No logo files ship with the kit.
+The `markets.png` and `watchlist.png` renders show logos from a local `logos/` folder filled from [LOGOS.md](LOGOS.md) (`LOGOS="./logos/{TICKER}.svg" node render.mjs`). Those files are not in the repo.
 
 Things to look at in `terminal.js`:
 

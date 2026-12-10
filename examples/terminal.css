@@ -70,8 +70,10 @@ html, body { margin: 0; background: var(--bg); color: var(--text); overflow: hid
 .watch th { font-size: 14px; }
 .tile { display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center;
   font-family: var(--sans); font-weight: 700; font-size: 15px; color: #000; border-radius: 4px; vertical-align: middle; }
-.mark { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; vertical-align: middle; }
-.mark img { max-width: 28px; max-height: 28px; object-fit: contain; }
+.mark { display: inline-flex; width: 64px; height: 30px; align-items: center; justify-content: center; vertical-align: middle; }
+.mark img { max-width: 60px; max-height: 26px; object-fit: contain; }
+.mark.color img { filter: url(#lift); }
+.mark.mono img { filter: url(#mono); }
 .mark.boxed img { border-radius: 6px; }
 .watch .sym { font-weight: 700; }
 .watch .nm { font-family: var(--sans); color: var(--dim); font-size: 18px; }
