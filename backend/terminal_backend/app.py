@@ -16,6 +16,7 @@ from .config import PANELS, TTL, Settings
 from .pages import PAIR_PAGE, approve_page
 from .providers import build_providers
 from .quiet import effective_ttl, is_quiet
+from .sessions import globe_sessions, load_exchanges
 
 log = logging.getLogger("terminal")
 
@@ -28,6 +29,7 @@ def create_app(settings: Settings | None = None, providers: dict | None = None, 
     providers = providers or build_providers(settings)
     cache = cache or FeedCache(backoff=settings.failure_backoff)
     pairing = pairing or auth.PairingStore()
+    exchanges = load_exchanges(settings.exchanges_file)
     app = FastAPI(title="MARKET TERMINAL backend", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings, app.state.cache, app.state.pairing = settings, cache, pairing
 
@@ -82,8 +84,12 @@ def create_app(settings: Settings | None = None, providers: dict | None = None, 
         except FeedUnavailable:
             return JSONResponse({"error": f"{panel} is unavailable", "source": source}, status_code=503)
         as_of = datetime.fromtimestamp(entry.fetched_at, timezone.utc).isoformat()
+        data = entry.value
+        if panel == "globe":
+            # Index moves come from the provider; sessions are computed here, on every request.
+            data = {**data, "sessions": globe_sessions(exchanges, now())}
         return {"panel": panel, "source": source, "asOf": as_of, "stale": entry.stale, "quiet": quiet,
-                "data": entry.value}
+                "data": data}
 
     @app.get("/pair", response_class=HTMLResponse)
     async def pair_page():

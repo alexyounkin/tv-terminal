@@ -7,13 +7,13 @@ from pathlib import Path
 
 PANELS = (
     "heatmap", "majorAssets", "news", "calendarToday", "calendarWeek",
-    "watchlist", "ratesFx", "yieldCurve", "sectorPerformance",
+    "watchlist", "ratesFx", "yieldCurve", "sectorPerformance", "globe",
 )
 
 # Seconds each panel stays fresh in the server cache (market hours).
 TTL = {
     "majorAssets": 15, "watchlist": 30, "heatmap": 60, "news": 60, "ratesFx": 60,
-    "sectorPerformance": 300, "yieldCurve": 600, "calendarToday": 600, "calendarWeek": 3600,
+    "sectorPerformance": 300, "globe": 60, "yieldCurve": 600, "calendarToday": 600, "calendarWeek": 3600,
 }
 
 DEFAULT_INDEX_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
@@ -54,6 +54,10 @@ class Settings:
     failure_backoff: float = 90.0
     static_dir: Path = ROOT / "examples"
     sample_file: Path = ROOT / "examples" / "sample-data.json"
+
+    @property
+    def exchanges_file(self) -> Path:
+        return self.static_dir / "exchanges.json"
 
     def source_for(self, panel: str) -> str:
         return self.sources.get(panel, "sample")

@@ -30,6 +30,11 @@ Also accept ?view=<id> in the URL.
 - If a list has more items than fit, drop the extra rows. Never shrink text to fit.
 - The header shows the app name, the view name, the date, a clock in [America/New_York],
   and the view tabs with the current one highlighted.
+- Optional 4th view, GLOBE: a dotted globe centred where it is midday with the night side
+  dimmed, exchange markers with leader-line labels in two side columns, a by-region list
+  (OPEN/LUNCH/CLOSED, time to the next change, index 1D), and an 18-hour session timeline
+  with a NOW line. Sessions come from a written exchange-hours table; say that holidays are
+  not handled. Land from Natural Earth (public domain). Redraw once a minute.
 - Logos: a config option `logoSource` (URL template or list, with {TICKER} tokens) for a
   local folder I fill or a logo service I pick. Letter tiles are the fallback. Never commit
   logo image files. Draw transparent marks straight on the tile with no chip, scaled to the

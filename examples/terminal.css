@@ -96,3 +96,15 @@ html, body { margin: 0; background: var(--bg); color: var(--text); overflow: hid
 .week .fp { color: var(--dim); font-size: 15px; text-align: right; }
 .week tr.daybreak td { border-top: 1px solid #39414b; }
 .note { position: absolute; bottom: 8px; left: 12px; color: var(--dim); font-size: 13px; }
+
+/* Globe view */
+.v-globe { grid-template-columns: 1fr 444px; grid-template-rows: 672px 1fr; }
+.v-globe .globe-panel { grid-column: 1; grid-row: 1; }
+.v-globe .regions { grid-column: 2; grid-row: 1; }
+.v-globe .timeline { grid-column: 1 / 3; grid-row: 2; }
+#globe { position: absolute; inset: 0; width: 100%; height: 100%; }
+.region-list td { height: 40px; font-size: 20px; padding: 0 8px; }
+.region-list tr.group td { height: 26px; font-size: 14px; color: var(--accent); letter-spacing: 1px; border-top: 0; }
+.region-list .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; }
+.region-list .st { font-size: 15px; letter-spacing: 1px; }
+.region-list .nx { font-size: 14px; }

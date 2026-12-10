@@ -25,7 +25,9 @@ The page asks `/api/health` on load. When the backend answers, it reads `/api/<p
 | `GET /`, static files | The page from `examples/` |
 | `/pair`, `/approve`, `/api/pair/*` | TV pairing (only when `AUTH_MODE=pair`) |
 
-Panels: `heatmap`, `majorAssets`, `news`, `calendarToday`, `calendarWeek`, `watchlist`, `ratesFx`, `yieldCurve`, `sectorPerformance`.
+Panels: `heatmap`, `majorAssets`, `news`, `calendarToday`, `calendarWeek`, `watchlist`, `ratesFx`, `yieldCurve`, `sectorPerformance`, `globe`.
+
+`/api/globe` returns `{moves, sessions}`. `moves` (1D change of each exchange's main index) comes from the panel's provider. `sessions` is computed by the server on every request from `examples/exchanges.json`: status, next change, local time, and trading runs from 4 hours ago to 14 hours ahead. Holidays, half days, and auctions are not handled. The page computes the same sessions itself once a minute (`examples/sessions.js`); both are tested against the same cases.
 
 ## Providers
 
@@ -36,7 +38,7 @@ Pick a provider per panel with `SOURCES` (see `.env.example`). Keys live only in
 | `sample` | all | nothing | Reads `examples/sample-data.json`. The default for every panel. |
 | `fred` | `yieldCurve`, `ratesFx`, `calendarWeek`, `calendarToday` | `FRED_API_KEY` (free) | End-of-day data, usually a day behind. The calendar lists major US releases from FRED's release dates, with their usual ET times; add FOMC days with `FOMC_DATES`. No forecast/prior values (those are a paid product). |
 | `rss` | `news` | `RSS_FEEDS` | Headline, source, time, and link only. Never article text. `Name|https://…` sets the source label. |
-| `yfinance` | `majorAssets`, `ratesFx`, `watchlist`, `heatmap`, `sectorPerformance` | `pip install -r requirements-yfinance.txt` | **Unofficial, personal use only. Check Yahoo's terms.** The heat map takes members from a public index list (`INDEX_MEMBERS_URL`) and the largest `HEATMAP_MAX` by market cap. The first heat map load fetches market caps and takes about 20 seconds; caps then refresh daily. |
+| `yfinance` | `majorAssets`, `ratesFx`, `watchlist`, `heatmap`, `sectorPerformance`, `globe` | `pip install -r requirements-yfinance.txt` | **Unofficial, personal use only. Check Yahoo's terms.** The heat map takes members from a public index list (`INDEX_MEMBERS_URL`) and the largest `HEATMAP_MAX` by market cap. The first heat map load fetches market caps and takes about 20 seconds; caps then refresh daily. |
 
 To add a source, subclass `Provider` in `terminal_backend/providers/`, list the panels it serves, return data in the sample shapes from `get(panel)`, and register it in `providers/__init__.py`. Licensed APIs (see DATA-SOURCES.md) fit the same interface.
 

@@ -12,7 +12,7 @@ const LOGOS = process.env.LOGOS || "";
 const browser = await puppeteer.launch({ executablePath: CHROME, args: ["--no-sandbox", "--hide-scrollbars"] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
-for (const view of ["markets", "watchlist", "macro"]) {
+for (const view of (process.env.VIEWS || "markets,watchlist,macro,globe").split(",")) {
   const logos = LOGOS ? `&logos=${encodeURIComponent(LOGOS)}` : "";
   await page.goto(`${BASE}?view=${view}&at=${encodeURIComponent(AT)}${logos}`, { waitUntil: "networkidle0" });
   await page.waitForSelector(`body[data-ready="${view}"]`);
