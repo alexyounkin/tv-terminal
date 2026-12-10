@@ -50,3 +50,7 @@ Things to look at in `terminal.js`:
 - `VIEWS[].sources`: each view lists the data it needs and its refresh interval. `show()` stops the old view's timers before it starts the new one, so only the visible view polls.
 - `isQuiet`: nights and weekends poll at most every 30 minutes.
 - `load`: in-memory cache with TTL, plus a last good copy in `localStorage` for errors and instant repaint.
+
+## More pages you can build
+
+[PROMPT.md](../PROMPT.md#example-pages-you-can-build) describes four more views with a free data source, remote behavior, polling rules, and a copy-paste prompt for each: a YouTube tracker, a systems/deployments status page, a regime tab you define from public series, and your own watchlist exported from TradingView ([sample file](watchlists/sample-tradingview-watchlist.txt)).
