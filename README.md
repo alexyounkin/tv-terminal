@@ -18,7 +18,7 @@ It is not a product and it ships no market data. Every number in `examples/` is 
 
 | File | What it is for |
 | --- | --- |
-| [PROMPT.md](PROMPT.md) | The starter prompt. Paste it into a coding agent to build your own terminal. |
+| [PROMPT.md](PROMPT.md) | The starter prompt. Paste it into a coding agent to build your own terminal. Also four example pages with their own prompts: YouTube tracker, systems status, regime tab, and your TradingView watchlist. |
 | [FRAME-SPEC.md](FRAME-SPEC.md) | The 1920×1080 grid and the rules for each panel. |
 | [examples/](examples/) | Plain HTML/JS template: four views (Markets, Watchlist, Macro, Globe) rendered from `sample-data.json`, plus PNG renders. |
 | [backend/](backend/) | Small Python server: serves the page and `/api/<panel>` from FRED, RSS, a public index list, or yfinance, with caching, backoff, and optional TV auth. |
