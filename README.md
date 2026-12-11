@@ -6,6 +6,8 @@ Not affiliated with or endorsed by Bloomberg L.P. 'Bloomberg-style' describes th
 
 It is not a product. The examples use made-up sample numbers; bring your own data.
 
+Using an AI agent? Point it at [AGENTS.md](AGENTS.md).
+
 ## Recommended data vendors
 
 Starting points, all from [DATA-SOURCES.md](DATA-SOURCES.md), which has the full list and each source's terms. Terms and plans change: check them for your use.
