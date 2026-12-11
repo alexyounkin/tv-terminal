@@ -126,9 +126,10 @@ Sort by market cap, re-sorted once a day so rows do not jump during the session.
 
 ## View switching
 
-- Left/Right cycle through views and wrap around. Handle `event.key` and `keyCode` 37/39.
+- Left/Right cycle through views and wrap around (when no detail is open). Handle `event.key` and `keyCode` 37/39.
 - `?view=<id>` opens a view directly. Keep the URL in sync so a reload stays on the same view.
-- The tabs in the header show where you are. There is no other navigation.
+- The tabs in the header show where you are. By default there is no other navigation: no hover states, no tooltips.
+- Optional remote interaction (see "Example pages you can build" in [PROMPT.md](PROMPT.md#example-pages-you-can-build)): Up/Down (keyCode 38/40) move a visible focus box, OK (Enter, keyCode 13) opens a detail such as a chart or an article, Back (keyCode 27) closes it, and Left/Right switch views only when nothing is open.
 - On switch: stop the old view's polling, paint from cache at once, then fetch what is stale.
 
 ## States
