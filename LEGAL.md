@@ -22,6 +22,13 @@ This is not legal advice. It lists the lines this kit is built to stay inside. C
 - "Bloomberg", "Fire TV", "Silk", "Vega", "S&P 500", and other names belong to their owners. This kit only refers to them; it is not affiliated with or endorsed by any of them. Do not use their names or marks as your app's name or icon.
 - The example name "MARKET TERMINAL" is a generic placeholder. Give your build its own name.
 
+## Third-party
+
+- The MIT license in [LICENSE](LICENSE) covers only this repo's own code, docs, and prompts.
+- Dependencies listed in `backend/requirements*.txt` (and any library you add) keep their own licenses.
+- `examples/land-dots.json` is derived from Natural Earth 1:110m land, which is public domain.
+- Market data, news, and company logos are not covered by this license. Their providers' terms and the companies' trademarks apply (see above and [DATA-SOURCES.md](DATA-SOURCES.md)).
+
 ## Not investment advice
 
 The screen shows numbers. It does not tell anyone what to buy or sell. If you share it, say so.

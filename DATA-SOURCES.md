@@ -1,6 +1,6 @@
 # Data sources
 
-Free and legal sources first, then paid options. Terms change: read the current terms of each source before you build on it, and again before you publish anything. This kit does not recommend a paid provider.
+Free and legal sources first, then paid options. Terms change: read the current terms of each source before you build on it, and again before you publish anything. The README lists a short set to start with; compare plans and terms for your own use.
 
 Rule of thumb for a home screen: display only, nothing redistributed, delayed or end-of-day data where it is enough, API keys kept on your server.
 
@@ -22,7 +22,7 @@ Rule of thumb for a home screen: display only, nothing redistributed, delayed or
 | Exchange hours (Globe view) | Each exchange's own website | Regular hours, lunch breaks, time zones in `examples/exchanges.json` | Facts written by hand for this kit. Holidays, half days, and seasonal changes are not handled; check the exchange. |
 | Crypto | Exchange public APIs (for example Coinbase or Kraken public market data) | Spot prices, candles | Free public endpoints with rate limits; read each exchange's API terms. |
 
-## Paid options (no recommendation)
+## Paid options
 
 These are common choices for licensed price and news data. Plans, prices, real-time vs delayed, and display rights differ, and exchange fees can apply for real-time data. Compare them for your own use.
 
