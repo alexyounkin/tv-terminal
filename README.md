@@ -6,6 +6,8 @@ Not affiliated with or endorsed by Bloomberg L.P. 'Bloomberg-style' describes th
 
 It is not a product and it ships no market data. Every number in `examples/` is made up.
 
+License: MIT, see [LICENSE](LICENSE). Covers this repo's code and docs only; data feeds, libraries and logos keep their own terms (see [LEGAL.md](LEGAL.md)).
+
 ![Markets view, rendered from sample data](examples/renders/markets.png)
 
 | Watchlist | Macro |
