@@ -4,7 +4,26 @@ A starter kit for building your own Bloomberg-style market screen for a TV, with
 
 Not affiliated with or endorsed by Bloomberg L.P. 'Bloomberg-style' describes the layout only.
 
-It is not a product and it ships no market data. Every number in `examples/` is made up.
+It is not a product. The examples use made-up sample numbers; bring your own data.
+
+## Recommended data vendors
+
+Starting points, all from [DATA-SOURCES.md](DATA-SOURCES.md), which has the full list and each source's terms. Terms and plans change: check them for your use.
+
+Free:
+
+- **FRED** (St. Louis Fed): Treasury yields, dollar, oil, CPI and other macro series, plus release dates. Free API key; some series are third-party copyrighted.
+- **US Treasury**: daily par yield curve, 1M–30Y. Public domain.
+- **SEC EDGAR** (`data.sec.gov`): filings, company facts, shares outstanding. Free; send a User-Agent with contact details and stay under about 10 requests per second.
+- **Public RSS feeds**: headlines with links. Show headline, source, time, and a link only; no article text.
+- **yfinance**: quotes, history, market caps. Unofficial, personal use only; check Yahoo's terms.
+
+Paid (plans, real-time rights, and exchange fees differ):
+
+- **Massive** (formerly Polygon.io): US stocks, options, indices, FX, crypto; REST and WebSocket.
+- **Tiingo**: end-of-day and IEX intraday prices, news, fundamentals.
+- **Financial Modeling Prep**: prices, fundamentals, earnings and economic calendars.
+- **Finnhub**: prices, company news, earnings and economic calendars.
 
 License: MIT, see [LICENSE](LICENSE). Covers this repo's code and docs only; data feeds, libraries and logos keep their own terms (see [LEGAL.md](LEGAL.md)).
 
