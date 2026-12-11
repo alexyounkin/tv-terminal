@@ -8,7 +8,7 @@ Fire TV at 1920x1080, that I read from across the room. It runs all day without 
 touching it. Use FRAME-SPEC.md for the layout and examples/ as the visual reference.
 
 ## Views
-Three views. The remote's Left/Right buttons switch between them (handle both
+Four views. The remote's Left/Right buttons switch between them (handle both
 event.key "ArrowLeft"/"ArrowRight" and keyCode 37/39, since some TV WebViews only set keyCode).
 Also accept ?view=<id> in the URL.
 
@@ -20,9 +20,19 @@ Also accept ?view=<id> in the URL.
 3. MACRO: rates / FX / commodities with 3-month sparklines, the US Treasury curve today
    vs one month ago, sector ETF performance (1D/1W/1M/YTD), and the next 7 days of
    US economic releases.
+4. GLOBE: a dotted globe centred where it is midday with the night side dimmed, exchange
+   markers with leader-line labels in two side columns, a by-region list (OPEN/LUNCH/CLOSED,
+   time to the next change, index 1D), and an 18-hour session timeline with a NOW line.
+   Sessions come from a written exchange-hours table; say that holidays are not handled.
+   Land from Natural Earth (public domain). Redraw once a minute.
 
 ## Layout rules
-- Fixed 1920x1080 canvas. No scrolling, no hover states, no tooltips. Nothing is clickable.
+- Fixed 1920x1080 canvas. No scrolling, no hover states, no tooltips. By default the page is
+  read-only: the remote only switches views.
+- Optional remote interaction (see "Example pages you can build" in PROMPT.md): Up/Down
+  (keyCode 38/40) move a visible focus box, OK (Enter, keyCode 13) opens a detail such as a
+  chart or an article, Back (keyCode 27) closes it, and Left/Right switch views only when
+  nothing is open. Check the key codes on your device.
 - Text must be readable from 3 meters: body text 20px or larger, key numbers 24px or larger.
 - Black background, one accent color for panel titles and times, green up, red down,
   gray flat. Show "-0.0%" as "0.0%".
@@ -30,11 +40,6 @@ Also accept ?view=<id> in the URL.
 - If a list has more items than fit, drop the extra rows. Never shrink text to fit.
 - The header shows the app name, the view name, the date, a clock in [America/New_York],
   and the view tabs with the current one highlighted.
-- Optional 4th view, GLOBE: a dotted globe centred where it is midday with the night side
-  dimmed, exchange markers with leader-line labels in two side columns, a by-region list
-  (OPEN/LUNCH/CLOSED, time to the next change, index 1D), and an 18-hour session timeline
-  with a NOW line. Sessions come from a written exchange-hours table; say that holidays are
-  not handled. Land from Natural Earth (public domain). Redraw once a minute.
 - Logos: a config option `logoSource` (URL template or list, with {TICKER} tokens) for a
   local folder I fill or a logo service I pick. Letter tiles are the fallback. Never commit
   logo image files. Draw full-color marks straight on
@@ -76,7 +81,7 @@ Also accept ?view=<id> in the URL.
 ## Deliverables
 - The page, the backend, and a README with run and deploy steps.
 - A screenshot script (headless Chrome, 1920x1080) that renders each view to PNG, and the
-  three PNGs. Check them by eye: no overlapping text, no empty panels, no cut-off numbers.
+  four PNGs. Check them by eye: no overlapping text, no empty panels, no cut-off numbers.
 - Tests for the parts with logic: share-class merge, treemap areas, quiet hours,
   view switching, cache fallback.
 
@@ -95,7 +100,7 @@ The template ships four views. These are four more you can add as views of your 
 
 Rules that apply to every page here:
 
-- **D-pad.** Left/Right always switch views (key `ArrowLeft`/`ArrowRight`, keyCode 37/39). Up/Down (38/40) move a highlight through the rows on the page. The center button sends Enter (13) on most Fire TV WebViews; use it to expand the highlighted row, and check it on your device. Back and Home belong to the system.
+- **D-pad.** By default a page is read-only and the remote only switches views. Interaction is optional: Up/Down (38/40) move a visible focus box through the rows on the page. OK sends Enter (13) on most Fire TV WebViews; use it to open a detail for the focused row, such as a chart or an article. Back (keyCode 27) closes the detail. Left/Right (key `ArrowLeft`/`ArrowRight`, keyCode 37/39) switch views only when nothing is open. Check the key codes on your device. Home belongs to the system.
 - **Poll only while active.** A page declares its sources and intervals. Its timers start when the view becomes visible and stop when you switch away or the screen is hidden. Quiet hours (nights, weekends) stretch every interval to at least 30 minutes. The server caches each source and backs off after a failure, so the TV never calls a provider directly.
 - **Keys stay on the server.** The page only ever talks to your backend.
 
@@ -157,7 +162,7 @@ Checks (edit this list): [name, type (github-actions | http | heartbeat), target
 - Status: green = last run OK and fresh; amber = running, or older than 1x the interval;
   red = failed, or older than 2x the interval, or the check itself errored.
 - Rows sorted red, amber, green; then by name. Summary line on top.
-- Remote: Up/Down highlight, Enter shows the last 5 runs. Left/Right switch views.
+- Remote: Up/Down highlight, Enter shows the last 5 runs, Back closes them. Left/Right switch views when nothing is open.
 - Poll every 60 s only while this view is visible.
 - Placeholder sample data with made-up service names.
 ```
